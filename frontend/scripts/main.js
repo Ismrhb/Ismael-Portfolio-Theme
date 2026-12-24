@@ -22,6 +22,11 @@ if (navToggle) {
     });
 }
 
+// -> E-Mail-Links erst im Browser zusammensetzen (im HTML steht die Adresse nur mit Leerschlag, Schutz vor Spam-Bots)
+document.querySelectorAll('.mail-link[data-user][data-domain]').forEach((link) => {
+    link.href = `mailto:${link.dataset.user}@${link.dataset.domain}`;
+});
+
 // -> Kontakt-Overlay öffnen und schliessen
 const contactDialog = document.querySelector('[data-layout="contact"]');
 

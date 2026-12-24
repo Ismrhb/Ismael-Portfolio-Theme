@@ -13,12 +13,13 @@ add_filter('rest_endpoints', function (array $endpoints): array {
 });
 
 // -> Autorenseiten (/author/… und ?author=1) gibt es nicht: zurück zur Startseite
+// -> Priorität 1, damit WordPress ?author=1 nicht vorher auf /author/<login-name>/ umleitet
 add_action('template_redirect', function () {
     if (is_author() || (isset($_GET['author']) && !is_admin())) {
         wp_safe_redirect(home_url('/'), 301);
         exit;
     }
-});
+}, 1);
 
 // -> Autor auch nicht in Einbettungen (oEmbed) und in der Sitemap nennen
 add_filter('oembed_response_data', function (array $data): array {
@@ -46,3 +47,6 @@ add_action('send_headers', function () {
         header('Strict-Transport-Security: max-age=31536000');
     }
 });
+
+// -> Plugins automatisch aktualisieren (Folien «Sicherheit»: regelmässige Updates); WordPress selbst macht kleine Updates ohnehin automatisch
+add_filter('auto_update_plugin', '__return_true');

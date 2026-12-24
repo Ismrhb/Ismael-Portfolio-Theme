@@ -49,6 +49,9 @@ $socials = get_globals_socials();
     <?php endif; ?>
     <p class="contact-details">
         <?php if ($contact['phone']) : ?><a href="<?= esc_attr($contact['phone_link']) ?>"><?= esc_html($contact['phone']) ?></a><br><?php endif; ?>
-        <?php if ($contact['email']) : ?><a href="mailto:<?= esc_attr($contact['email']) ?>"><?= esc_html($contact['email']) ?></a><?php endif; ?>
+        <?php if ($contact['email']) : [$mail_user, $mail_domain] = array_pad(explode('@', $contact['email'], 2), 2, ''); ?>
+            <?php // -> Schutz vor Spam-Bots: Adresse mit Leerschlag beim @, der mailto-Link entsteht erst per JavaScript ?>
+            <a class="mail-link" data-user="<?= esc_attr($mail_user) ?>" data-domain="<?= esc_attr($mail_domain) ?>"><?= esc_html($mail_user . ' @ ' . $mail_domain) ?></a>
+        <?php endif; ?>
     </p>
 </footer>

@@ -92,7 +92,7 @@ add_action('wp_head', function () {
         'url' => home_url('/'),
         'image' => $image ? $image['src'] : null,
         'telephone' => $contact['phone'] ? get_international_phone($contact['phone']) : null,
-        'email' => $contact['email'] ?: null,
+        // -> Keine E-Mail-Adresse in den Daten für Suchmaschinen (Schutz vor Spam-Bots)
         'address' => array_filter([
             '@type' => 'PostalAddress',
             'streetAddress' => $contact['street'] ?: null,
