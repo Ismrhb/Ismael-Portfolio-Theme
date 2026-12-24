@@ -15,7 +15,7 @@ Design source: Figma exports in `../../mokups/` (DESKTOP/*.pdf, Mobile/*.png). C
 
 ## Architecture
 
-`functions.php` only `require_once`s each `backend/*/index.php`, in this order: `init`, `helpers`, `nav`, `cpt`, `tax`, `carbonfields`, `getter`, `contact`, `seo`, `api`, `admin`.
+`functions.php` only `require_once`s each `backend/*/index.php`, in this order: `init`, `helpers`, `nav`, `cpt`, `tax`, `carbonfields`, `getter`, `contact`, `seo`, `api`, `admin`, `security`.
 
 ### backend/ — functionality
 | Folder | Purpose |
@@ -28,6 +28,7 @@ Design source: Figma exports in `../../mokups/` (DESKTOP/*.pdf, Mobile/*.png). C
 | `carbonfields/` | Field config, loaded on `carbon_fields_register_fields`. `_globals.php` = theme options (contact, socials, form texts/recipient/sender address, Saison → snow); `_project.php` = project title image, priority, homepage text + Stammdaten; `_modules.php` = module builder (pages **and** projects) + `render_modules()`. |
 | `getter/` | `_globals.php`: `get_globals_contact/socials/form()`. `_project.php`: `get_project_teaser_by_id()`, `get_projects()`, `get_project_categories()`, `get_used_project_categories()`, `get_project_facts()`. |
 | `seo/` | `<title>` (`get_document_title_text()`: home = name – tagline, else `Page | name`), meta description + Open Graph (per-page `seo_description`/`seo_image` from `carbonfields/_seo.php`, fallbacks: project highlight text/image, then Globales), JSON-LD `ProfessionalService` on the front page, theme favicon (`frontend/assets/favicon/`) unless a WP site icon is set. |
+| `security/` | Hardening alongside the AIOS plugin: REST users endpoint hidden for guests, author archives and `?author=` redirect home, no author in oEmbed/sitemap, generic login errors, XML-RPC/comments off, security headers (nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy, HSTS). |
 | `contact/` | AJAX handler `contact_form` (nonce + honeypot) → `wp_mail()` to the configured recipient, `From:` = theme option `form_sender` if set. On failure the `wp_mail_failed` reason is appended to the error message for logged-in admins only. |
 
 ### Module system (page builder)
