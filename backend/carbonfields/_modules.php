@@ -88,7 +88,8 @@ Container::make('post_meta', 'Module')
                 Field::make('textarea', 'tagline', 'Satz unter dem Namen')
                     ->set_rows(2)
                     ->set_help_text('Für wen und was du fotografierst, z.B. «Events, Portraits und Hochzeiten in Bern und Umgebung.»'),
-                Field::make('image', 'portrait', 'Porträt')->set_required()->set_width(33),
+                Field::make('image', 'portrait', 'Porträt')->set_required()->set_width(33)
+                    ->set_help_text('Erscheint nur auf dem Handy, unter dem Showreel.'),
                 Field::make('image', 'portrait_mobile', 'Porträt (Mobile)')
                     ->set_help_text('Optional')->set_width(33),
                 Field::make('text', 'portrait_hover', 'Text auf dem Porträt')
@@ -279,7 +280,7 @@ function render_modules (): void {
                 $module['category_links'] = [];
                 if ($module['collection_url']) {
                     $used = array_column(get_used_project_categories(), 'slug');
-                    foreach (['foto' => 'Fotos', 'video' => 'Videos'] as $slug => $label) {
+                    foreach (['foto' => 'Foto', 'video' => 'Video'] as $slug => $label) {
                         if (in_array($slug, $used, true)) {
                             $module['category_links'][] = [
                                 'label' => $label,

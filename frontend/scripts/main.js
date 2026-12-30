@@ -678,7 +678,9 @@ if (introStage && !reduceMotion) {
     const apply = () => {
         const eased = current * current * (3 - 2 * current);
         intro.style.setProperty('--p', eased.toFixed(4));
-        // -> Portrait und Links erst bedienbar, wenn sie sichtbar sind (auf dem Handy stehen sie immer normal in der Seite)
+        // -> Header kommt ins Bild, sobald die Hälfte des Wegs gescrollt ist
+        document.documentElement.classList.toggle('has-header', current >= 0.5);
+        // -> Buttons «Foto» und «Video» erst bedienbar, wenn sie sichtbar sind (auf dem Handy stehen sie immer normal in der Seite)
         const settled = eased > 0.9;
         intro.classList.toggle('is-settled', settled);
         side.inert = !settled && !isMobile.matches;

@@ -631,18 +631,26 @@ body {
 [data-module="intro"] {
     --p: 0;
     --travel: 100svh;
-    --window: calc(100svh - var(--header-height) - var(--admin-bar));
+    /* -> Das Showreel füllt den ganzen Bildschirm; der Header liegt darüber und kommt erst beim Scrollen (siehe unten) */
+    --window: calc(100svh - var(--admin-bar));
+    --window-top: var(--admin-bar);
+    --head: var(--header-height);
     --column: 41.4vw;
     --column-gap: var(--space-6);
     --column-center: calc((var(--page-inset-vw) + 41.4vw - var(--gap-around)) / 2);
     /* -> Höhe des Titels: drei Zeilen à 24/48 px, der Name und 8 px Abstand */
     --heading-height: calc(var(--text-display) + 2 * var(--text-l) + var(--text-2xl) + var(--space-1));
     --offer-height: 48px;
-    --side-top: calc(var(--space-5) + var(--heading-height) + var(--space-4) + var(--offer-height) + var(--space-4));
+    --offer-width: 240px;
+    /* -> Am Schluss stehen Titel und Buttons in der Mitte der linken Spalte, mit viel Raum rundherum */
+    --offer-gap: calc(var(--space-4) + var(--space-2) * var(--p));
+    --group-height: calc(var(--heading-height) + var(--space-5) + 2 * var(--offer-height) + var(--space-2));
+    --heading-end: calc(var(--head) + max(var(--space-4), (var(--window) - var(--head) - var(--group-height)) / 2));
+    --side-top: calc(var(--heading-end) + var(--group-height) - var(--offer-height));
     /* -> Platz des Showreels am Schluss */
     --reel-left: calc(var(--column) + var(--column-gap));
     --reel-right: var(--page-inset-vw);
-    --reel-top: var(--space-4);
+    --reel-top: calc(var(--head) + var(--space-4));
     --reel-height: min((58.6vw - var(--column-gap) - var(--page-inset-vw)) * 0.625, var(--window) - var(--reel-top) - 120px);
     /* -> Lage im Moment */
     --now-height: calc(var(--window) + (var(--reel-height) - var(--window)) * var(--p));
@@ -651,7 +659,7 @@ body {
     --now-right: calc(var(--reel-right) * var(--p));
     --now-radius: min(var(--radius-l), calc(var(--radius-l) * 4 * var(--p)));
     --heading-start: calc(var(--window) - var(--space-6) - var(--offer-height) - var(--space-4) - var(--heading-height));
-    --heading-top: calc(var(--heading-start) + (var(--space-5) - var(--heading-start)) * var(--p));
+    --heading-top: calc(var(--heading-start) + (var(--heading-end) - var(--heading-start)) * var(--p));
     --start-left: max(var(--space-7), var(--page-inset-vw));
     display: grid;
     width: 100%;
@@ -667,7 +675,7 @@ body {
     }
     & .intro-layer {
         position: sticky;
-        top: calc(var(--header-height) + var(--admin-bar));
+        top: var(--window-top);
         height: var(--window);
     }
     & .intro-light {
@@ -708,9 +716,11 @@ body {
         }
     }
     & .intro-offer {
-        --y: calc(var(--heading-top) + var(--heading-height) + var(--space-4));
+        --y: calc(var(--heading-top) + var(--heading-height) + var(--offer-gap));
         display: inline-flex;
+        justify-content: center;
         align-items: center;
+        min-width: var(--offer-width);
         min-height: var(--offer-height);
         padding-inline: var(--space-3);
         pointer-events: auto;
@@ -722,22 +732,22 @@ body {
     }
     & .intro-side-inner {
         position: sticky;
-        top: calc(var(--header-height) + var(--admin-bar) + var(--side-top));
-        padding: 0 var(--gap-around) var(--space-4) var(--page-inset-vw);
+        top: calc(var(--window-top) + var(--side-top));
+        padding: 0 var(--gap-around) 0 var(--page-inset-vw);
         margin-top: var(--side-top);
         /* -> gleich hoch wie die Titel-Ebene, damit sich am Seitenende beide zusammen lösen */
         height: calc(var(--window) - var(--side-top));
         opacity: calc((var(--p) - 0.7) / 0.3);
         /* -> kommt im gleichen Abstand mit Titel und Button nach oben */
-        transform: translateY(calc(var(--heading-top) - var(--space-5)));
+        transform: translateY(calc(var(--heading-top) - var(--heading-end)));
     }
-    /* -> Anklickbar erst, wenn das Portrait sichtbar ist (.is-settled aus main.js) */
+    /* -> Anklickbar erst, wenn die Buttons sichtbar sind (.is-settled aus main.js) */
     &.is-settled .intro-side-inner {
         pointer-events: auto;
     }
     & .intro-tagline {
         max-width: 36ch;
-        margin: 0 auto var(--space-1);
+        margin: var(--space-3) auto 0;
         text-align: center;
     }
     & .intro-flow {
@@ -751,7 +761,7 @@ body {
     }
     & .intro-window {
         position: sticky;
-        top: calc(var(--header-height) + var(--admin-bar));
+        top: var(--window-top);
         height: var(--window);
     }
     & .intro-projects {
@@ -774,6 +784,27 @@ body {
 /* -> Ohne Showreel oder ohne Bewegung: gleich der fertige Zustand */
 [data-module="intro"]:not(:has(.showreel)) {
     --p: 1 !important;
+    --window: calc(100svh - var(--header-height) - var(--admin-bar));
+    --window-top: calc(var(--header-height) + var(--admin-bar));
+    --head: 0px;
+}
+/* -> Das Portrait gibt es nur auf dem Handy im Feed, auf dem Desktop bleibt links bewusst Raum */
+@media (min-width: 769px) {
+    [data-module="intro"] .intro-side .intro-portrait {
+        display: none;
+    }
+}
+/* -> Header auf der Startseite: liegt über dem Showreel und gleitet erst herein, wenn man etwas gescrollt hat
+   (.has-header setzt main.js auf html). Mit der Tastatur erscheint er sofort. */
+body:has(.showreel) > [data-layout="header"] {
+    position: fixed;
+    right: 0;
+    left: 0;
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    html:not(.has-header) body:has(.showreel) > [data-layout="header"]:not(:focus-within, .is-open) {
+        transform: translateY(-101%);
+    }
 }
 @media (prefers-reduced-motion: reduce) {
     [data-module="intro"] {
@@ -833,6 +864,10 @@ body {
         object-fit: cover;
         object-position: var(--focus, 50% 50%);
     }
+    /* -> Am Anfang 1 px weniger hoch: Bilder über den exakt ganzen Bildschirm zählt Google sonst nicht als Hauptinhalt (LCP) */
+    & img {
+        height: calc(100% - 1px * (1 - var(--p)));
+    }
     /* -> Dunkler Schleier hinter dem Titel: Text bleibt auch bei hellen Szenen lesbar (mind. 4,5:1) */
     & .showreel-veil {
         position: absolute;
@@ -883,8 +918,7 @@ body {
     & .intro-portrait {
         position: relative;
         display: block;
-        width: min(100%, 500px, (var(--window) - var(--side-top) - 44px - var(--space-6)) * 1.5);
-        margin-inline: auto;
+        width: 100%;
         border-radius: var(--radius-l);
         overflow: clip;
         box-shadow: var(--shadow);
@@ -995,21 +1029,30 @@ body {
     }
 }
 
-/* -> «Fotos · Videos» über dem Porträt, nah am Bild */
+/* -> «Foto» und «Video» unter dem Angebot-Button: gleich breit wie dieser, grün wie die Kategorien */
 .intro-categories {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: var(--space-2);
-    margin-bottom: var(--space-1);
+    width: var(--offer-width);
+    margin-inline: auto;
     font: var(--font-button);
     & a {
-        display: inline-flex;
+        display: flex;
+        flex: 1;
+        justify-content: center;
         align-items: center;
-        min-height: 44px;
-        transition: color 0.25s;
+        min-height: var(--offer-height);
+        border-radius: var(--radius-s);
+        background-color: var(--color-green);
+        color: var(--color-cream);
+        transition: background-color 0.25s, transform 0.15s;
         &:hover {
-            color: var(--color-blue);
+            background-color: var(--color-dark);
+        }
+        &:active {
+            transform: scale(0.97);
         }
     }
 }
@@ -2557,8 +2600,8 @@ main.is-404 p.lead {
         --column: 0px;
         --reel-left: var(--gap-around);
         --reel-right: var(--gap-around);
-        --reel-top: var(--space-3);
-        --reel-height: min((100vw - 2 * var(--gap-around)) * 1.25, var(--window) - 120px);
+        --reel-top: calc(var(--head) + var(--space-3));
+        --reel-height: min((100vw - 2 * var(--gap-around)) * 1.25, var(--window) - var(--head) - 120px);
         --start-left: var(--gap-around);
         /* -> Abstand von Titel und Button zum unteren Bildrand */
         --text-bottom: var(--space-4);
@@ -2592,7 +2635,7 @@ main.is-404 p.lead {
         }
         & .intro-heading {
             --y: calc(var(--now-top) + var(--now-height) - var(--text-bottom) - var(--offer-height) - var(--space-4) - var(--heading-height));
-            opacity: calc((0.6 - var(--p)) / 0.4);
+            opacity: calc((0.5 - var(--p)) / 0.35);
         }
         & .showreel-veil {
             background: linear-gradient(to top, rgb(0 0 0 / 0.62) 0 52%, transparent 84%);
@@ -2635,11 +2678,14 @@ main.is-404 p.lead {
             transform: none;
         }
         & .intro-tagline {
-            margin: 0 0 var(--space-2);
+            margin: var(--space-3) 0 0;
             text-align: left;
         }
-        & .intro-portrait {
+        & .intro-categories {
             width: 100%;
+        }
+        & .intro-portrait {
+            margin-top: var(--space-4);
             /* -> Mobil öffnet das Portrait nicht das Formular, dafür gibt es den Kontakt-Button oben */
             pointer-events: none;
             & .intro-portrait-image img {

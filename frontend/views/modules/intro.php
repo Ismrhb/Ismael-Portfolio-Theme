@@ -33,18 +33,18 @@ $heading = function (string $tag, string $attributes = '') use ($data): void { ?
     </div>
     <div class="intro-side">
         <div class="intro-side-inner">
-            <?php if (!empty($data['tagline'])) : ?>
-                <p class="intro-tagline"><?= esc_html($data['tagline']) ?></p>
-            <?php endif; ?>
             <?php if (!empty($data['category_links'])) : ?>
-                <?php // -> Direkt zu Fotos oder Videos, über dem Porträt ?>
+                <?php // -> Direkt zu den Foto- oder Videoprojekten ?>
                 <nav class="intro-categories" aria-label="Projekte nach Art">
-                    <?php foreach ($data['category_links'] as $index => $link) : ?>
-                        <?php if ($index > 0) : ?><span aria-hidden="true">·</span><?php endif; ?>
+                    <?php foreach ($data['category_links'] as $link) : ?>
                         <a href="<?= esc_url($link['url']) ?>"><?= esc_html($link['label']) ?></a>
                     <?php endforeach; ?>
                 </nav>
             <?php endif; ?>
+            <?php if (!empty($data['tagline'])) : ?>
+                <p class="intro-tagline"><?= esc_html($data['tagline']) ?></p>
+            <?php endif; ?>
+            <?php // -> Portrait: nur auf dem Handy sichtbar (und nur dort geladen) ?>
             <button class="intro-portrait" type="button" data-contact-open aria-label="Kontaktformular öffnen">
                 <?php get_template_part('frontend/views/partials/picture', null, [
                     'media' => $data['portrait'],
