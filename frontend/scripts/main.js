@@ -690,8 +690,8 @@ if (introStage && !reduceMotion) {
         // -> Header kommt ins Bild, sobald die Hälfte des Wegs gescrollt ist
         introHeader = current >= 0.5;
         updateHeader();
-        // -> Buttons «Foto» und «Video» erst bedienbar, wenn sie sichtbar sind (auf dem Handy stehen sie immer normal in der Seite)
-        const settled = eased > 0.9;
+        // -> Buttons «Foto» und «Video» erscheinen erst, wenn der Angebot-Button darüber angekommen ist (auf dem Handy stehen sie immer normal in der Seite)
+        const settled = eased >= 0.995;
         intro.classList.toggle('is-settled', settled);
         side.inert = !settled && !isMobile.matches;
         // -> Handy: Titel und Button sind ganz ausgeblendet (gleicher Wert wie --title-fade im CSS)

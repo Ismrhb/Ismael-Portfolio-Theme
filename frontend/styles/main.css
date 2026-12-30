@@ -753,13 +753,19 @@ body {
         margin-top: var(--side-top);
         /* -> gleich hoch wie die Titel-Ebene, damit sich am Seitenende beide zusammen lösen */
         height: calc(var(--window) - var(--side-top));
-        opacity: calc((var(--p) - 0.7) / 0.3);
-        /* -> kommt im gleichen Abstand mit Titel und Button nach oben */
-        transform: translateY(calc(var(--heading-top) - var(--heading-end) + var(--heading-height) * (var(--title-scale) - 1)));
+        transition: opacity 0.5s ease-out, visibility 0.5s;
     }
-    /* -> Anklickbar erst, wenn die Buttons sichtbar sind (.is-settled aus main.js) */
-    &.is-settled .intro-side-inner {
+    & .intro-categories {
         pointer-events: auto;
+    }
+    /* -> «Foto» und «Video» blenden erst ein, wenn der Angebot-Button an seinem Platz direkt darüber steht
+       (.is-settled aus main.js). Beim Zurückscrollen sind sie schnell wieder weg. */
+    @media (min-width: 769px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+        &:has(.showreel):not(.is-settled) .intro-side-inner {
+            opacity: 0;
+            visibility: hidden;
+            transition-duration: 0.15s;
+        }
     }
     & .intro-tagline {
         max-width: 36ch;
