@@ -1108,7 +1108,7 @@ body:has(.showreel) > [data-layout="header"] {
     object-position: var(--focus, 50% 50%);
 }
 
-/* -> Titelvideo liegt genau über dem Titelbild (das Titelbild dient als Vorschau) */
+/* -> Titelvideo liegt genau über dem Titelbild (das Titelbild ist zu sehen, bis das Video läuft) */
 .teaser-video {
     position: absolute;
     inset: 0;
