@@ -877,13 +877,26 @@ body {
         transform: translate(calc(var(--text-x) - 50%), calc(var(--text-y) - 100%)) scale(calc(1 + (var(--title-size) - 1) * (1 - var(--p))));
         transform-origin: 50% 100%;
     }
+    /* -> Links «Was ich mache», Mitte Kontakt, rechts «Wer ich bin» – der Button bleibt genau unter der Frage */
     & .outro-actions {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
         align-items: center;
-        gap: var(--space-1);
+        gap: var(--space-1) var(--space-4);
+        width: max-content;
         transform: translate(calc(var(--text-x) - 50%), calc(var(--text-y) + var(--space-4)));
         pointer-events: auto;
+    }
+    & .outro-link-start {
+        grid-column: 1;
+        justify-self: end;
+    }
+    & .button-contact {
+        grid-column: 2;
+    }
+    & .outro-link-end {
+        grid-column: 3;
+        justify-self: start;
     }
     & .button-contact {
         display: inline-flex;
@@ -2706,6 +2719,21 @@ main.is-404 p.lead {
         --title-fade: calc((0.4 - var(--p)) / 0.3);
         & .outro-title {
             max-width: calc(100vw - 2 * var(--gap-around));
+        }
+        /* -> Handy: Kontakt oben über die ganze Breite, «Was ich mache» und «Wer ich bin» darunter links und rechts */
+        & .outro-actions {
+            grid-template-columns: 1fr 1fr;
+            column-gap: var(--space-3);
+        }
+        & .button-contact {
+            grid-column: 1 / -1;
+            grid-row: 1;
+            justify-self: center;
+        }
+        & .outro-link-start,
+        & .outro-link-end {
+            grid-column: auto;
+            grid-row: 2;
         }
         /* -> Dunkle Frage unsichtbar, bleibt aber für Screenreader da (sichtbar ist die helle auf dem Bild) */
         & > .outro-window > .outro-title {

@@ -1,6 +1,5 @@
 <?php
 $data = $args['data'];
-$offer_label = ($data['offer_label'] ?? '') ?: 'Angebot ansehen';
 // -> Der Titel liegt doppelt übereinander: dunkel auf Creme und hell auf dem Showreel. So wechselt er beim Scrollen
 // genau an der Bildkante die Farbe. Die helle Kopie ist für Screenreader unsichtbar.
 $heading = function (string $tag, string $attributes = '') use ($data): void { ?>
@@ -26,9 +25,8 @@ $heading = function (string $tag, string $attributes = '') use ($data): void { ?
                     <?php $heading('div') ?>
                 </div>
             <?php endif; ?>
-            <?php if ($data['offer_url']) : ?>
-                <a class="button-contact intro-offer" href="<?= esc_url($data['offer_url']) ?>"><?= esc_html($offer_label) ?></a>
-            <?php endif; ?>
+            <?php // -> Kontakt-Button: wechselt von selbst durch die Wörter aus Globales (Kaffee?, Portrait? …), zeigt so gleich, was ich mache ?>
+            <button class="button-contact intro-offer" type="button" data-contact-open data-words-auto>Kontakt</button>
         </div>
     </div>
     <div class="intro-side">
@@ -72,7 +70,7 @@ $heading = function (string $tag, string $attributes = '') use ($data): void { ?
 </section>
 <?php if ($data['showreel']) : ?>
     <?php
-    $question = $data['cta_title'] ?? 'Lust auf ein gemeinsames Projekt?';
+    $question = ($data['cta_title'] ?? '') ?: 'Lust auf mehr?';
     // -> Gleiche Bilder und Videos wie am Anfang, aber mit einem anderen beginnend
     $closing = array_merge(array_slice($data['showreel'], 2), array_slice($data['showreel'], 0, 2));
     ?>
@@ -80,10 +78,14 @@ $heading = function (string $tag, string $attributes = '') use ($data): void { ?
         <div class="outro-window">
             <h2 class="outro-title"><?= esc_html($question) ?></h2>
             <div class="outro-front">
+                <?php // -> Links «Was ich mache» (Projekte), Mitte Kontakt, rechts «Wer ich bin» (Über mich) ?>
                 <div class="outro-actions">
-                    <button class="button-contact" type="button" data-contact-open>Kontakt</button>
                     <?php if ($data['collection_url']) : ?>
-                        <a class="outro-link" href="<?= esc_url($data['collection_url']) ?>">oder alle Projekte ansehen</a>
+                        <a class="outro-link outro-link-start" href="<?= esc_url($data['collection_url']) ?>">Was ich mache</a>
+                    <?php endif; ?>
+                    <button class="button-contact" type="button" data-contact-open>Kontakt</button>
+                    <?php if ($data['about_url']) : ?>
+                        <a class="outro-link outro-link-end" href="<?= esc_url($data['about_url']) ?>">Wer ich bin</a>
                     <?php endif; ?>
                 </div>
             </div>

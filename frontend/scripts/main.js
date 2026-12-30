@@ -869,7 +869,7 @@ const showWord = (spans, index) => {
 if (contactWords.length) {
     // -> Buttons: nur mit Maus; der Ausgangstext bleibt als Name für Screenreader
     if (window.matchMedia('(hover: hover)').matches) {
-        document.querySelectorAll('.button-contact[data-contact-open]').forEach((button) => {
+        document.querySelectorAll('.button-contact[data-contact-open]:not([data-words-auto])').forEach((button) => {
             const label = button.textContent.trim();
             button.setAttribute('aria-label', label);
             const spans = buildWordSwap(button, [label, ...contactWords]);
@@ -887,6 +887,36 @@ if (contactWords.length) {
                 clearInterval(timer);
                 showWord(spans, 0);
             });
+        });
+    }
+
+    // -> Kontakt-Button auf der Startseite: wechselt von selbst (auch auf dem Handy), solange er sichtbar ist.
+    // Beim Darüberfahren bleibt er stehen, damit man in Ruhe klicken kann.
+    if (!reduceMotion) {
+        document.querySelectorAll('.button-contact[data-words-auto]').forEach((button) => {
+            const label = button.textContent.trim();
+            button.setAttribute('aria-label', label);
+            const spans = buildWordSwap(button, [label, ...contactWords]);
+            let timer = null;
+            let index = 0;
+            let visible = false;
+            const start = () => {
+                clearInterval(timer);
+                timer = setInterval(() => {
+                    index = (index + 1) % spans.length;
+                    showWord(spans, index);
+                }, wordDelay * 1.5);
+            };
+            new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                if (visible) {
+                    start();
+                } else {
+                    clearInterval(timer);
+                }
+            }).observe(button);
+            button.addEventListener('mouseenter', () => clearInterval(timer));
+            button.addEventListener('mouseleave', () => visible && start());
         });
     }
 

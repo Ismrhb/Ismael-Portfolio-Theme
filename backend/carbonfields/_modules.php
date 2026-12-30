@@ -105,13 +105,13 @@ Container::make('post_meta', 'Module')
                     ->set_help_text('Optional, am besten im Hochformat.'),
                 Field::make('text', 'offer_label', 'Button zum Angebot')
                     ->set_default_value('Angebot ansehen')
-                    ->set_help_text('Führt zur Seite mit den Angebotskarten.'),
+                    ->set_help_text('Wird zurzeit nicht angezeigt: an dieser Stelle steht der Kontakt-Button mit den wechselnden Wörtern (Globales → Kontaktformular).'),
                 Field::make('association', 'projects', 'Projekte')
                     ->set_types([['type' => 'post', 'post_type' => 'project']])
                     ->set_help_text('Reihenfolge per Drag & Drop festlegen.'),
                 Field::make('text', 'cta_title', 'Abschluss unter den Projekten')
-                    ->set_default_value('Lust auf ein gemeinsames Projekt?')
-                    ->set_help_text('Darunter erscheinen der Button «Kontakt» und ein kleiner Link zur Projekte-Übersicht.'),
+                    ->set_default_value('Lust auf mehr?')
+                    ->set_help_text('Darunter erscheinen «Was ich mache» (Projekte), der Button «Kontakt» und «Wer ich bin» (Über mich).'),
             ])
             // -> hero_image (grosses Bild mit Begrüssung und Zitat, z.B. "Über mich")
             ->add_fields('hero_image', 'Seite · Grosses Bild mit Zitat', [
@@ -273,8 +273,9 @@ function render_modules (): void {
         switch ($module['_type']) {
             case 'intro':
                 $module['showreel'] = get_showreel($module);
-                $module['offer_url'] = get_page_url_by_module('offers');
                 $module['collection_url'] = get_collection_url();
+                // -> «Wer ich bin» im Abschluss: die Seite mit dem grossen Bild (Über mich)
+                $module['about_url'] = get_page_url_by_module('hero_image');
                 // -> Direkt zu den Foto- oder Videoprojekten (Projekte-Übersicht mit gesetztem Filter), nur wenn es solche gibt
                 $module['category_links'] = [];
                 if ($module['collection_url']) {
