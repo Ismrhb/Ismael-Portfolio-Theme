@@ -9,6 +9,10 @@ $name = $args['name'] ?? '';
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M3 5h18M3 12h18M3 19h18"/></svg>
 <?php elseif ($name === 'close') : ?>
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M5 5l14 14M19 5L5 19"/></svg>
+<?php elseif ($name === 'pause') : ?>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M8 5v14M16 5v14"/></svg>
+<?php elseif ($name === 'play') : ?>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" d="M7 5l12 7-12 7z"/></svg>
 <?php elseif ($name === 'filter') : ?>
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="17" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
 <?php endif; ?>

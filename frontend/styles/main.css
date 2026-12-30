@@ -541,7 +541,7 @@ body {
         margin-top: var(--space-5);
     }
 }
-/* -> Startseite: die Trennlinie des Intros läuft bis zum Footer durch */
+/* -> Startseite: die Projektspalte hat unten eigenen Abstand */
 [data-page]:has(> [data-module="intro"]) {
     padding-bottom: 0;
 }
@@ -625,35 +625,71 @@ body {
     margin-inline: auto;
 }
 
+/* -> Startseite: das Showreel füllt zuerst den Bildschirm und wandert beim Scrollen nach rechts in die Projektspalte.
+   main.js setzt dafür --p (0 = Anfang, 1 = angekommen); alle Positionen werden daraus berechnet.
+   Titel und Button (.intro-rail) und Portrait (.intro-side) bleiben links stehen, während rechts die Projekte laufen. */
 [data-module="intro"] {
+    --p: 0;
+    --travel: 100svh;
+    --window: calc(100svh - var(--header-height) - var(--admin-bar));
+    --column: 41.4vw;
+    --column-gap: var(--space-6);
+    --column-center: calc((var(--page-inset-vw) + 41.4vw - var(--gap-around)) / 2);
+    /* -> Höhe des Titels: drei Zeilen à 24/48 px, der Name und 8 px Abstand */
+    --heading-height: calc(var(--text-display) + 2 * var(--text-l) + var(--text-2xl) + var(--space-1));
+    --offer-height: 48px;
+    --side-top: calc(var(--space-5) + var(--heading-height) + var(--space-4) + var(--offer-height) + var(--space-4));
+    /* -> Platz des Showreels am Schluss */
+    --reel-left: calc(var(--column) + var(--column-gap));
+    --reel-right: var(--page-inset-vw);
+    --reel-top: var(--space-4);
+    --reel-height: min((58.6vw - var(--column-gap) - var(--page-inset-vw)) * 0.625, var(--window) - var(--reel-top) - 120px);
+    /* -> Lage im Moment */
+    --now-height: calc(var(--window) + (var(--reel-height) - var(--window)) * var(--p));
+    --now-top: calc(var(--reel-top) * var(--p));
+    --now-left: calc(var(--reel-left) * var(--p));
+    --now-right: calc(var(--reel-right) * var(--p));
+    --now-radius: min(var(--radius-l), calc(var(--radius-l) * 4 * var(--p)));
+    --heading-start: calc(var(--window) - var(--space-6) - var(--offer-height) - var(--space-4) - var(--heading-height));
+    --heading-top: calc(var(--heading-start) + (var(--space-5) - var(--heading-start)) * var(--p));
+    --start-left: max(var(--space-7), var(--page-inset-vw));
     display: grid;
-    grid-template-columns: minmax(0, 41.4fr) minmax(0, 58.6fr);
     width: 100%;
-    & .intro-aside {
+    & > * {
+        grid-area: 1 / 1;
+        min-width: 0;
+    }
+    & .intro-rail {
+        pointer-events: none;
+    }
+    & .intro-rail-front {
+        z-index: 3;
+    }
+    & .intro-layer {
         position: sticky;
         top: calc(var(--header-height) + var(--admin-bar));
-        align-self: start;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-evenly;
-        gap: var(--space-5);
-        min-height: calc(100svh - var(--header-height) - var(--admin-bar));
-        padding: var(--space-5) var(--gap-around) var(--space-5) var(--page-inset-vw);
+        height: var(--window);
     }
-    &::before {
-        content: "";
+    & .intro-light {
+        position: absolute;
+        inset: 0;
+        color: var(--color-cream);
+        clip-path: inset(var(--now-top) var(--now-right) calc(100% - var(--now-top) - var(--now-height)) var(--now-left) round var(--now-radius));
+    }
+    & .intro-heading,
+    & .intro-offer {
+        /* -> Bewegt wird mit transform statt top/left: läuft ruhiger und gilt bei Google nicht als springendes Layout */
+        --x: calc(var(--start-left) + (var(--column-center) - var(--start-left)) * var(--p) - 50% * var(--p));
         position: absolute;
         top: 0;
-        bottom: 0;
-        left: 41.4%;
-        border-left: var(--line);
+        left: 0;
+        transform: translate(var(--x), var(--y));
     }
     & .intro-heading {
+        --y: var(--heading-top);
         display: flex;
         flex-direction: column;
         width: max-content;
-        max-width: 100%;
-        margin-inline: auto;
         font-weight: normal;
         & .greeting {
             font: 300 var(--text-2xl)/1 var(--font-sans);
@@ -671,21 +707,177 @@ body {
             font: italic var(--text-l)/1 var(--font-serif);
         }
     }
-    & .intro-text {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-3);
+    & .intro-offer {
+        --y: calc(var(--heading-top) + var(--heading-height) + var(--space-4));
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--offer-height);
+        padding-inline: var(--space-3);
+        pointer-events: auto;
+    }
+    & .intro-side {
+        z-index: 2;
+        width: var(--column);
+        pointer-events: none;
+    }
+    & .intro-side-inner {
+        position: sticky;
+        top: calc(var(--header-height) + var(--admin-bar) + var(--side-top));
+        padding: 0 var(--gap-around) var(--space-4) var(--page-inset-vw);
+        margin-top: var(--side-top);
+        /* -> gleich hoch wie die Titel-Ebene, damit sich am Seitenende beide zusammen lösen */
+        height: calc(var(--window) - var(--side-top));
+        opacity: calc((var(--p) - 0.7) / 0.3);
+        /* -> kommt im gleichen Abstand mit Titel und Button nach oben */
+        transform: translateY(calc(var(--heading-top) - var(--space-5)));
+    }
+    /* -> Anklickbar erst, wenn das Portrait sichtbar ist (.is-settled aus main.js) */
+    &.is-settled .intro-side-inner {
+        pointer-events: auto;
     }
     & .intro-tagline {
         max-width: 36ch;
-        margin-inline: auto;
+        margin: 0 auto var(--space-1);
         text-align: center;
     }
+    & .intro-flow {
+        z-index: 1;
+    }
+    & .intro-stage {
+        position: relative;
+        z-index: 2;
+        height: calc(var(--window) + var(--travel));
+        pointer-events: none;
+    }
+    & .intro-window {
+        position: sticky;
+        top: calc(var(--header-height) + var(--admin-bar));
+        height: var(--window);
+    }
+    & .intro-projects {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+        padding: var(--space-4) var(--page-inset-vw) var(--space-7) var(--reel-left);
+    }
+    /* -> Die Projekte schliessen direkt an das verkleinerte Showreel an */
+    & .intro-stage + .intro-projects {
+        padding-top: 0;
+        margin-top: calc(var(--reel-top) + var(--reel-height) + var(--space-5) - var(--window));
+    }
+    & .cta {
+        margin-top: var(--space-5);
+    }
+}
+/* -> Ohne Showreel oder ohne Bewegung: gleich der fertige Zustand */
+[data-module="intro"]:not(:has(.showreel)) {
+    --p: 1 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-module="intro"] {
+        --p: 1 !important;
+        --travel: 0px;
+    }
+}
+@media (scripting: none) {
+    [data-module="intro"] {
+        --p: 1;
+        --travel: 0px;
+    }
+}
+.showreel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% - var(--now-left) - var(--now-right));
+    height: var(--now-height);
+    transform: translate(var(--now-left), var(--now-top));
+    border-radius: var(--now-radius);
+    overflow: clip;
+    background-color: var(--color-dark);
+    box-shadow: var(--shadow);
+    pointer-events: auto;
+    & .showreel-slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        &[hidden] {
+            display: none;
+        }
+        /* -> Das neue Bild blendet über dem alten ein */
+        &.is-active {
+            z-index: 1;
+            opacity: 1;
+        }
+        &.is-previous {
+            opacity: 1;
+        }
+    }
+    &.is-playing .showreel-slide.is-active {
+        animation: showreel-in 0.8s var(--ease-glide) backwards;
+        & img {
+            animation: showreel-zoom 6s linear both;
+        }
+    }
+    &.is-paused .showreel-slide * {
+        animation-play-state: paused !important;
+    }
+    & img,
+    & .showreel-video {
+        /* -> 1 px grösser als der Rahmen, sonst blitzt beim Verkleinern am Rand eine dunkle Linie auf */
+        position: absolute;
+        inset: -1px;
+        width: calc(100% + 2px);
+        max-width: none;
+        height: calc(100% + 2px);
+        object-fit: cover;
+        object-position: var(--focus, 50% 50%);
+    }
+    /* -> Dunkler Schleier hinter dem Titel: Text bleibt auch bei hellen Szenen lesbar (mind. 4,5:1) */
+    & .showreel-veil {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background: linear-gradient(to right, rgb(0 0 0 / 0.62) 0 42%, transparent 76%);
+        opacity: calc((0.85 - var(--p)) / 0.4);
+        pointer-events: none;
+    }
+    & .showreel-pause {
+        position: absolute;
+        right: var(--inset-corner);
+        bottom: var(--inset-corner);
+        z-index: 3;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-inner);
+        background-color: var(--color-cream);
+        color: var(--color-dark);
+        transition: background-color 0.25s, color 0.25s;
+        &[hidden] {
+            display: none;
+        }
+        &:hover {
+            background-color: var(--color-blue);
+            color: var(--color-cream);
+        }
+    }
+}
+@keyframes showreel-in {
+    from { opacity: 0; }
+}
+@keyframes showreel-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+}
+[data-module="intro"] {
     & .intro-portrait {
         position: relative;
         display: block;
-        width: 100%;
-        max-width: 500px;
+        width: min(100%, 500px, (var(--window) - var(--side-top) - 44px - var(--space-6)) * 1.5);
         margin-inline: auto;
         border-radius: var(--radius-l);
         overflow: clip;
@@ -729,15 +921,6 @@ body {
             }
         }
     }
-    & .intro-projects {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-4);
-        padding: var(--space-4) var(--page-inset-vw) var(--space-7) var(--space-6);
-    }
-    & .cta {
-        margin-top: var(--space-5);
-    }
 }
 /* -> Tipp-Animation "Ciao, ich bin Ismael" (Startseite, erster Besuch). Die Buchstaben haben von Anfang an
    ihren Platz und werden nur sichtbar geschaltet, darum verschiebt sich beim Tippen nichts. */
@@ -772,32 +955,6 @@ body {
 @keyframes typing-caret {
     50% { opacity: 0; }
 }
-/* -> Desktop: Projekte laufen rechts als endloses Band nach oben (Band wird in main.js aufgebaut) */
-[data-module="intro"]:has(.is-marquee) {
-    min-height: calc(100svh - var(--header-height) - var(--admin-bar));
-    & .intro-aside {
-        position: static;
-    }
-}
-.intro-projects.is-marquee {
-    position: relative;
-    overflow: hidden;
-    padding: 0;
-    & .intro-all-projects,
-    & .cta {
-        display: none;
-    }
-    & .intro-marquee-track {
-        position: absolute;
-        inset: 0 0 auto;
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-5);
-        padding: var(--space-4) var(--page-inset-vw) var(--space-5) var(--space-6);
-        will-change: transform;
-    }
-}
-
 /* -> Bildausschnitt des Titelbilds (Feld «Bildausschnitt» im Projekt), überall wo es zugeschnitten wird */
 :is(.project-teaser, .project-highlight, .more-project) :is(img, video) {
     object-position: var(--focus, 50% 50%);
@@ -832,16 +989,13 @@ body {
     }
 }
 
-.intro-portrait-wrap {
-    width: 100%;
-}
-/* -> «Fotos · Videos» über dem Porträt, nah am Bild (die Abstände in der Spalte sind sonst grösser) */
+/* -> «Fotos · Videos» über dem Porträt, nah am Bild */
 .intro-categories {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: var(--space-2);
-    margin-bottom: calc(var(--space-1) - var(--space-5));
+    margin-bottom: var(--space-1);
     font: var(--font-button);
     & a {
         display: inline-flex;
@@ -2253,8 +2407,9 @@ main.is-404 p.lead {
             gap: var(--space-4);
         }
     }
-    [data-module="intro"] .intro-projects {
-        padding-inline: var(--space-4);
+    [data-module="intro"] {
+        --column-gap: var(--space-4);
+        --start-left: var(--space-4);
     }
     [data-module="hero-image"] {
         & .hero-image-heading {
@@ -2388,35 +2543,121 @@ main.is-404 p.lead {
         padding-bottom: var(--gap-section);
     }
 
+    /* -> Startseite auf dem Handy: das Standbild wird beim Scrollen kleiner und bekommt einen Rahmen, der Titel blendet aus,
+       der Button zum Angebot bleibt auf dem Bild. Danach folgen Portrait und Projekte untereinander. */
     [data-module="intro"] {
-        grid-template-columns: 1fr;
-        &::before {
-            display: none;
+        --travel: 60svh;
+        --text-display: var(--text-3xl);
+        --column: 0px;
+        --reel-left: var(--gap-around);
+        --reel-right: var(--gap-around);
+        --reel-top: var(--space-3);
+        --reel-height: min((100vw - 2 * var(--gap-around)) * 1.25, var(--window) - 120px);
+        --start-left: var(--gap-around);
+        /* -> Abstand von Titel und Button zum unteren Bildrand */
+        --text-bottom: var(--space-4);
+        grid-template-columns: minmax(0, 1fr);
+        & .intro-flow {
+            display: contents;
         }
-        & .intro-aside {
-            position: static;
-            min-height: 0;
-            padding: var(--space-5) var(--gap-around) 0;
+        & > .intro-rail,
+        & .intro-stage {
+            grid-area: 1 / 1;
         }
-        /* -> Versetzte Anordnung wie am Desktop, nur grösser: Ciao links, ich bin eingerückt, Ismael gross, Untertitel rechts */
+        & .intro-rail {
+            height: calc(var(--window) + var(--travel));
+        }
+        & .intro-stage {
+            z-index: 1;
+        }
+        /* -> Dunkler Titel unsichtbar, bleibt aber für Screenreader und Google da (sichtbar ist der helle auf dem Bild) */
+        &:has(.showreel) .intro-rail:not(.intro-rail-front) {
+            opacity: 0;
+        }
+        & .intro-light {
+            clip-path: none;
+        }
+        & .intro-heading,
+        & .intro-offer {
+            --x: calc(var(--now-left) + var(--gap-around) - var(--p) * var(--space-1));
+        }
+        & .intro-offer {
+            --y: calc(var(--now-top) + var(--now-height) - var(--text-bottom) - var(--offer-height) + var(--p) * var(--space-2));
+        }
         & .intro-heading {
-            width: 100%;
-            & .intro {
-                margin: var(--space-1) 0 0 22%;
+            --y: calc(var(--now-top) + var(--now-height) - var(--text-bottom) - var(--offer-height) - var(--space-4) - var(--heading-height));
+            opacity: calc((0.6 - var(--p)) / 0.4);
+        }
+        & .showreel-veil {
+            background: linear-gradient(to top, rgb(0 0 0 / 0.62) 0 52%, transparent 84%);
+            opacity: calc((0.7 - var(--p)) / 0.4);
+        }
+        & > .intro-side {
+            grid-area: 2 / 1;
+            z-index: auto;
+            width: auto;
+            margin-top: calc(var(--reel-top) + var(--reel-height) + var(--space-4) - var(--window));
+            pointer-events: auto;
+        }
+        /* -> Ohne Showreel stehen Titel und Button einfach oben auf Creme */
+        &:not(:has(.showreel)) {
+            --travel: 0px;
+            --reel-top: 0px;
+            --window: calc(var(--heading-height) + var(--offer-height) + var(--space-8));
+            --reel-height: var(--window);
+            & > .intro-side {
+                margin-top: 0;
             }
-            & .name {
-                margin-left: 8%;
-                font-size: var(--text-3xl);
+            & .intro-heading {
+                opacity: 1;
             }
-            & .subtitle {
-                margin-top: var(--space-1);
+        }
+        /* -> Bewegung reduziert: Titel bleibt auf dem Bild stehen */
+        @media (prefers-reduced-motion: reduce) {
+            --travel: 0px;
+            & .intro-heading,
+            & .showreel-veil {
+                opacity: 1;
             }
+        }
+        & .intro-side-inner {
+            position: static;
+            height: auto;
+            margin-top: 0;
+            padding: 0 var(--gap-around);
+            opacity: 1;
+            transform: none;
+        }
+        & .intro-tagline {
+            margin: 0 0 var(--space-2);
+            text-align: left;
         }
         & .intro-portrait {
-            max-width: none;
+            width: 100%;
+            /* -> Mobil öffnet das Portrait nicht das Formular, dafür gibt es den Kontakt-Button oben */
+            pointer-events: none;
+            & .intro-portrait-image img {
+                aspect-ratio: 4 / 5;
+            }
+            & .intro-portrait-hover {
+                display: none;
+            }
         }
-        & .intro-projects {
-            padding: var(--space-5) var(--gap-around) 0;
+        & .intro-projects,
+        & .intro-stage + .intro-projects {
+            grid-area: 3 / 1;
+            gap: var(--space-2);
+            margin-top: 0;
+            padding: var(--space-4) var(--gap-around) 0;
+        }
+        & .intro-all-projects {
+            margin-top: var(--space-2);
+        }
+        & .cta {
+            margin-top: var(--space-6);
+        }
+        & .cta-link {
+            display: none;
         }
     }
     .project-highlight {
@@ -2703,58 +2944,6 @@ main.is-404 p.lead {
         min-height: 44px;
     }
 
-    /* -> Startseite kompakter, Bilder mit 16 px Abstand, danach ein Button zur Projekte-Übersicht */
-    /* -> Erster Bildschirm: Titel oben, Portrait unten am Bildschirmrand */
-    [data-module="intro"] {
-        & .intro-aside {
-            justify-content: flex-start;
-            gap: var(--space-5);
-            min-height: calc(100svh - var(--header-height) - var(--admin-bar));
-            padding: var(--space-5) var(--gap-around) var(--space-3);
-        }
-        & .intro-tagline {
-            margin: 0;
-            text-align: left;
-        }
-        /* -> Das Portrait füllt den restlichen Platz bis zum unteren Rand (mind. 4:3-Höhe).
-           Bild absolut im Rahmen, damit es auch in Safari den ganzen Rahmen ausfüllt. */
-        & .intro-portrait-wrap {
-            position: relative;
-            flex: 1 1 auto;
-            min-height: calc((100vw - 2 * var(--gap-around)) * 3 / 4);
-        }
-        & .intro-portrait {
-            position: absolute;
-            inset: 0;
-            max-width: none;
-            /* -> Mobil öffnet das Portrait nicht das Formular, dafür gibt es den Kontakt-Button oben */
-            pointer-events: none;
-            & .intro-portrait-image {
-                position: absolute;
-                inset: 0;
-            }
-            & .intro-portrait-image img {
-                height: 100%;
-                aspect-ratio: auto;
-            }
-            & .intro-portrait-hover {
-                display: none;
-            }
-        }
-        & .intro-projects {
-            gap: var(--space-2);
-            padding-top: var(--space-4);
-        }
-        & .intro-all-projects {
-            margin-top: var(--space-2);
-        }
-        & .cta {
-            margin-top: var(--space-6);
-        }
-        & .cta-link {
-            display: none;
-        }
-    }
     /* -> Steht direkt danach das Formular, braucht es den Abschluss in der Startseite nicht */
     [data-module="intro"]:has(+ [data-module="contact"]) .cta {
         display: none;

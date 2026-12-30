@@ -120,7 +120,7 @@ add_action('wp_head', function () {
     <?php
 }, 3);
 
-// -> Portrait der Startseite früh vorladen, damit das grösste Bild (LCP) schneller erscheint
+// -> Erstes Bild des Showreels (sonst Portrait) auf der Startseite früh vorladen, damit das grösste Bild (LCP) schneller erscheint
 add_action('wp_head', function () {
     if (!is_front_page()) {
         return;
@@ -130,7 +130,10 @@ add_action('wp_head', function () {
         if ($module['_type'] !== 'intro') {
             continue;
         }
-        $media = get_responsive_media($module['portrait'], $module['portrait_mobile'], 'm');
+        $showreel = get_showreel($module)[0]['media'] ?? false;
+        $media = $showreel ?: get_responsive_media($module['portrait'], $module['portrait_mobile'], 'm');
+        // -> muss mit den Grössen in partials/showreel.php und modules/intro.php übereinstimmen, sonst lädt der Browser zwei Bilder
+        $sizes = $showreel ? '(max-width: 768px) 60vh, 100vw' : '(max-width: 768px) 100vw, 40vw';
         if (!$media) {
             return;
         }
@@ -142,7 +145,7 @@ add_action('wp_head', function () {
                 '<link rel="preload" as="image" href="%s" imagesrcset="%s" imagesizes="%s" fetchpriority="high"%s>' . "\n",
                 esc_url($image['src']),
                 esc_attr($image['srcset']),
-                esc_attr($query === '(max-width: 768px)' ? '100vw' : '(max-width: 768px) 100vw, 40vw'),
+                esc_attr($query === '(max-width: 768px)' ? '100vw' : $sizes),
                 $query ? ' media="' . esc_attr($query) . '"' : ''
             );
         }

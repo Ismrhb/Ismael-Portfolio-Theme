@@ -123,3 +123,44 @@ function get_other_projects(int $id): array
     }
     return array_merge(array_slice($projects, $index + 1), array_slice($projects, 0, $index));
 }
+
+// -> Showreel der Startseite: eigenes Video, sonst die ersten fünf Projekte (Querformat) im Wechsel, als Titelvideo oder Foto.
+// Erwartet die Felder des Bausteins «intro»; jedes Element hat 'media' (Bild), 'video' (URL oder leer) und 'focus'.
+function get_showreel(array $module): array
+{
+    $slides = [];
+    $still = $module['showreel_image'] ?? 0;
+    $still_mobile = $module['showreel_image_mobile'] ?? 0;
+    $clip = !empty($module['showreel_video']) ? (string) wp_get_attachment_url($module['showreel_video']) : '';
+    foreach ($module['projects'] ?? [] as $project) {
+        $id = (int) $project['id'];
+        $media = get_responsive_media(carbon_get_post_meta($id, 'highlight_image'), 0, 'xl');
+        if (!$media || $media['desktop']['type'] !== 'image' || $media['desktop']['width'] < $media['desktop']['height']) {
+            continue;
+        }
+        $video = carbon_get_post_meta($id, 'teaser_video');
+        $slides[] = [
+            'media' => $media,
+            'video' => $video ? (string) wp_get_attachment_url($video) : '',
+            'focus' => get_project_focus($id),
+        ];
+        if (count($slides) === 5) {
+            break;
+        }
+    }
+    // -> Eigenes Standbild ersetzt das Bild des ersten Projekts
+    $own = get_responsive_media($still, $still_mobile, 'xl');
+    $first = $slides[0] ?? null;
+    if ($own) {
+        $first = ['media' => $own, 'video' => '', 'focus' => '50% 50%'];
+    } elseif ($first && $still_mobile) {
+        $first['media']['mobile'] = get_media_by_id($still_mobile, 'xl');
+    }
+    if (!$first) {
+        return [];
+    }
+    if ($clip) {
+        return [['video' => $clip] + $first];
+    }
+    return $own ? [$first, ...$slides] : [$first, ...array_slice($slides, 1)];
+}

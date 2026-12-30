@@ -54,6 +54,22 @@ function get_globals_form(): array
     ];
 }
 
+// -> Adresse der ersten veröffentlichten Seite, die einen bestimmten Baustein enthält (z.B. «offers» = Angebot), sonst leer
+function get_page_url_by_module(string $slug): string
+{
+    global $wpdb;
+    $id = (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT pm.post_id FROM {$wpdb->postmeta} pm
+         JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+         WHERE pm.meta_key LIKE %s AND pm.meta_value = %s
+         AND p.post_type = 'page' AND p.post_status = 'publish'
+         ORDER BY p.menu_order, p.ID LIMIT 1",
+        $wpdb->esc_like('_modules|||') . '%|value',
+        $slug
+    ));
+    return $id ? (string) get_permalink($id) : '';
+}
+
 // -> Link zur Projekte-Übersicht: aus "Globales" oder die erste Seite mit dem Baustein "Projekte-Übersicht"
 function get_collection_url(): string
 {
@@ -64,14 +80,7 @@ function get_collection_url(): string
     $page = carbon_get_theme_option('collection_page');
     $id = $page[0]['id'] ?? 0;
     if (!$id) {
-        global $wpdb;
-        $id = (int) $wpdb->get_var(
-            "SELECT pm.post_id FROM {$wpdb->postmeta} pm
-             JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-             WHERE pm.meta_key LIKE '\_modules|||%|value' AND pm.meta_value = 'collection'
-             AND p.post_type = 'page' AND p.post_status = 'publish'
-             ORDER BY p.menu_order, p.ID LIMIT 1"
-        );
+        return $url = get_page_url_by_module('collection');
     }
     $url = $id ? get_permalink($id) : '';
     return $url;

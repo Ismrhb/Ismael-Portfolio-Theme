@@ -549,10 +549,12 @@ if (lightbox && lightboxImages.length) {
 }
 
 // -> Startseite: Titel "Ciao, ich bin Ismael" beim ersten Besuch Buchstabe für Buchstabe eintippen
-const typingHeading = document.documentElement.classList.contains('is-typing')
-    && document.querySelector('[data-module="intro"] .intro-heading');
+// (der Titel liegt doppelt übereinander, dunkel und hell; beide werden gleichzeitig getippt)
+const typingHeadings = document.documentElement.classList.contains('is-typing')
+    ? document.querySelectorAll('[data-module="intro"] .intro-heading')
+    : [];
 
-if (typingHeading) {
+typingHeadings.forEach((typingHeading) => {
     const parts = [...typingHeading.querySelectorAll('.greeting, .intro, .name, .subtitle')];
     // -> Tempo pro Teil in ms pro Buchstabe: der Name wird bewusst langsamer getippt
     const speeds = { greeting: 65, intro: 65, name: 140, subtitle: 55 };
@@ -585,7 +587,7 @@ if (typingHeading) {
     setTimeout(() => {
         steps.at(-1)?.char.classList.remove('is-caret');
     }, delay + 900);
-}
+});
 
 // -> Inhalte gleiten beim Scrollen herein (nur Elemente, die beim Laden noch nicht sichtbar sind)
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -621,6 +623,11 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
     });
 }
 
+// -> Startseite: Scrollweg, auf dem das Showreel in die Projektspalte wandert (0 auf allen anderen Seiten)
+const intro = document.querySelector('[data-module="intro"]');
+const introStage = intro?.querySelector('.intro-stage');
+const introTravel = () => (introStage ? introStage.offsetHeight - introStage.firstElementChild.offsetHeight : 0);
+
 // -> Header am Handy beim Runterscrollen ausblenden, beim Hochscrollen wieder zeigen
 if (header && !reduceMotion) {
     let lastY = window.scrollY;
@@ -632,7 +639,7 @@ if (header && !reduceMotion) {
         ticking = true;
         requestAnimationFrame(() => {
             const y = window.scrollY;
-            const hide = isMobile.matches && y > lastY && y > header.offsetHeight && !header.classList.contains('is-open');
+            const hide = isMobile.matches && y > lastY && y > Math.max(header.offsetHeight, introTravel()) && !header.classList.contains('is-open');
             header.classList.toggle('is-hidden', hide);
             lastY = y;
             ticking = false;
@@ -660,108 +667,133 @@ const observeTeaserVideos = (root = document) => {
 };
 observeTeaserVideos();
 
-// -> Startseite Desktop: Projekte laufen rechts als endloses Band langsam nach oben.
-// Maus darüber = Pause, Mausrad bewegt das Band von Hand. Mobil und bei "Bewegung reduzieren" normale Liste.
-const marqueeBox = document.querySelector('[data-module="intro"] .intro-projects');
-const marqueeDesktop = window.matchMedia('(min-width: 769px)');
-
-if (marqueeBox && !reduceMotion) {
-    const originals = [...marqueeBox.querySelectorAll('.project-highlight')];
-    const speed = 35;
-    let track = null;
-    let offset = 0;
-    let loop = 0;
-    let paused = false;
-    let last = 0;
+// -> Startseite: Showreel wandert beim Scrollen in die Projektspalte. --p läuft von 0 bis 1, die Lage rechnet das CSS aus.
+// Der Wert zieht weich nach, damit es auch mit dem Mausrad nicht ruckelt. Bei "Bewegung reduzieren" gilt gleich der Endzustand.
+if (introStage && !reduceMotion) {
+    const side = intro.querySelector('.intro-side');
+    let travel = introTravel();
+    let current = null;
     let frame = null;
 
-    // -> Kopie eines Projekts: für Screenreader und Tastatur unsichtbar, ohne Namen für Seitenübergänge
-    const cloneProject = (project) => {
-        const copy = project.cloneNode(true);
-        copy.classList.remove('reveal', 'is-visible');
-        copy.setAttribute('aria-hidden', 'true');
-        copy.querySelectorAll('a').forEach((link) => { link.tabIndex = -1; });
-        copy.querySelectorAll('[style*="view-transition-name"]').forEach((element) => {
-            element.style.removeProperty('view-transition-name');
-        });
-        observeTeaserVideos(copy);
-        return copy;
+    const apply = () => {
+        const eased = current * current * (3 - 2 * current);
+        intro.style.setProperty('--p', eased.toFixed(4));
+        // -> Portrait und Links erst bedienbar, wenn sie sichtbar sind (auf dem Handy stehen sie immer normal in der Seite)
+        const settled = eased > 0.9;
+        intro.classList.toggle('is-settled', settled);
+        side.inert = !settled && !isMobile.matches;
     };
+    const step = () => {
+        const target = travel ? Math.min(Math.max(window.scrollY / travel, 0), 1) : 1;
+        // -> Beim ersten Aufruf (z.B. nach «Zurück») direkt an die richtige Stelle springen
+        const next = current === null || Math.abs(target - current) < 0.001 ? target : current + (target - current) * 0.18;
+        const moving = next !== target;
+        if (next !== current) {
+            current = next;
+            apply();
+        }
+        frame = moving ? requestAnimationFrame(step) : null;
+    };
+    const queue = () => {
+        frame ??= requestAnimationFrame(step);
+    };
+    step();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', () => {
+        travel = introTravel();
+        apply();
+        queue();
+    });
+}
 
-    // -> Länge einer Runde messen und so viele Kopien anhängen, dass das Band nie leer wird
-    const measure = () => {
-        if (!track) {
+// -> Showreel: ein Video in Schlaufe oder Fotos und Titelvideos im Wechsel. Läuft nur auf dem Desktop; auf dem Handy,
+// bei "Bewegung reduzieren" und im Datensparmodus bleibt das Standbild und es wird nichts weiter geladen.
+const showreel = document.querySelector('[data-showreel]');
+
+if (showreel && !reduceMotion && !navigator.connection?.saveData) {
+    const slides = [...showreel.querySelectorAll('.showreel-slide')];
+    const pauseButton = showreel.querySelector('.showreel-pause');
+    const photoTime = 4500;
+    let index = 0;
+    let timer = null;
+    let paused = false;
+    let visible = false;
+    let running = false;
+
+    const videoOf = (slide) => slide.querySelector('.showreel-video');
+    const next = () => {
+        const previous = slides[index];
+        index = (index + 1) % slides.length;
+        slides.forEach((slide) => slide.classList.remove('is-active', 'is-previous'));
+        previous.classList.add('is-previous');
+        slides[index].hidden = false;
+        slides[index].classList.add('is-active');
+        // -> Altes Video erst anhalten, wenn das neue Bild ganz eingeblendet ist
+        setTimeout(() => {
+            if (!previous.classList.contains('is-active')) {
+                videoOf(previous)?.pause();
+            }
+        }, 900);
+        const video = videoOf(slides[index]);
+        if (video?.src) {
+            video.currentTime = 0;
+        }
+        play();
+    };
+    const play = () => {
+        clearTimeout(timer);
+        const slide = slides[index];
+        const video = videoOf(slide);
+        if (video) {
+            video.src ||= video.dataset.src;
+            video.play().catch(() => {});
+        }
+        if (slides.length < 2) {
             return;
         }
-        loop = track.children[originals.length].offsetTop - track.children[0].offsetTop;
-        while (loop && track.scrollHeight < loop + marqueeBox.clientHeight * 1.5) {
-            originals.forEach((project) => track.append(cloneProject(project)));
+        // -> Nächstes Bild schon laden, solange das aktuelle läuft (Videos laden erst, wenn sie an der Reihe sind)
+        slides[(index + 1) % slides.length].hidden = false;
+        if (video) {
+            // -> Videos laufen einmal durch; lädt eines zu lange, geht es nach 15 s trotzdem weiter
+            video.onended = next;
+            timer = setTimeout(next, 15000);
+        } else {
+            timer = setTimeout(next, photoTime);
         }
     };
-
-    const tick = (time) => {
-        const delta = last ? Math.min((time - last) / 1000, 0.1) : 0;
-        last = time;
-        if (!paused) {
-            offset += speed * delta;
-        }
-        if (loop) {
-            offset = ((offset % loop) + loop) % loop;
-        }
-        track.style.transform = `translateY(${-offset}px)`;
-        frame = requestAnimationFrame(tick);
-    };
-
-    const start = () => {
-        if (track || originals.length < 2) {
-            return;
-        }
-        track = document.createElement('div');
-        track.className = 'intro-marquee-track';
-        originals.forEach((project) => {
-            project.classList.remove('reveal', 'is-visible');
-            track.append(project);
-        });
-        originals.forEach((project) => track.append(cloneProject(project)));
-        marqueeBox.querySelector('h2').after(track);
-        marqueeBox.classList.add('is-marquee');
-        requestAnimationFrame(() => {
-            measure();
-            last = 0;
-            frame = requestAnimationFrame(tick);
-        });
-    };
-
     const stop = () => {
-        if (!track) {
-            return;
-        }
-        cancelAnimationFrame(frame);
-        originals.forEach((project) => track.before(project));
-        track.remove();
-        track = null;
-        offset = 0;
-        marqueeBox.classList.remove('is-marquee');
+        clearTimeout(timer);
+        slides.forEach((slide) => videoOf(slide)?.pause());
     };
-
-    marqueeBox.addEventListener('mouseenter', () => { paused = true; });
-    marqueeBox.addEventListener('mouseleave', () => { paused = false; });
-    marqueeBox.addEventListener('focusin', () => { paused = true; });
-    marqueeBox.addEventListener('focusout', () => { paused = false; });
-    marqueeBox.addEventListener('wheel', (event) => {
-        if (track) {
-            event.preventDefault();
-            offset += event.deltaY;
+    // -> Läuft, solange das Showreel sichtbar ist, niemand auf Pause gedrückt hat und das Fenster breit genug ist
+    const update = () => {
+        const active = !isMobile.matches;
+        const run = active && visible && !paused && !document.hidden;
+        pauseButton.hidden = !active;
+        showreel.classList.toggle('is-paused', !run);
+        if (run) {
+            showreel.classList.add('is-playing');
         }
-    }, { passive: false });
-    // -> Bilder laden nach und ändern die Höhe: Runde neu messen
-    new ResizeObserver(measure).observe(marqueeBox);
-    window.addEventListener('load', measure);
-
-    if (marqueeDesktop.matches) {
-        start();
-    }
-    marqueeDesktop.addEventListener('change', () => (marqueeDesktop.matches ? start() : stop()));
+        if (run !== running) {
+            running = run;
+            if (run) {
+                play();
+            } else {
+                stop();
+            }
+        }
+    };
+    pauseButton.addEventListener('click', () => {
+        paused = !paused;
+        pauseButton.setAttribute('aria-pressed', String(paused));
+        update();
+    });
+    new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        update();
+    }).observe(showreel);
+    document.addEventListener('visibilitychange', update);
+    isMobile.addEventListener('change', update);
 }
 
 // -> Kontakt-Buttons: beim Darüberfahren wechselt «Kontakt» durch kurze Wörter (Globales → Kontaktformular),

@@ -94,6 +94,17 @@ Container::make('post_meta', 'Module')
                 Field::make('text', 'portrait_hover', 'Text auf dem Porträt')
                     ->set_default_value('Let’s talk')->set_width(33)
                     ->set_help_text('Nur sichtbar, wenn unter Globales → Kontaktformular keine wechselnden Wörter eingetragen sind.'),
+                // -> Showreel: grosses Bild/Video am Anfang, das beim Scrollen in die Projektspalte wandert
+                Field::make('file', 'showreel_video', 'Showreel (Video)')
+                    ->set_type(['video'])->set_width(33)
+                    ->set_help_text('MP4 (H.264) ohne Ton, quer, 8–15 Sekunden als Schlaufe, möglichst unter 4 MB. Leer = Fotos und Titelvideos der ersten Projekte im Wechsel. Auf dem Handy erscheint immer das Standbild.'),
+                Field::make('image', 'showreel_image', 'Showreel: Standbild')->set_width(33)
+                    ->set_help_text('Erstes Bild, bevor das Video läuft. Leer = Titelbild des ersten Projekts.'),
+                Field::make('image', 'showreel_image_mobile', 'Showreel: Standbild (Handy)')->set_width(33)
+                    ->set_help_text('Optional, am besten im Hochformat.'),
+                Field::make('text', 'offer_label', 'Button zum Angebot')
+                    ->set_default_value('Angebot ansehen')
+                    ->set_help_text('Führt zur Seite mit den Angebotskarten.'),
                 Field::make('association', 'projects', 'Projekte')
                     ->set_types([['type' => 'post', 'post_type' => 'project']])
                     ->set_help_text('Reihenfolge per Drag & Drop festlegen.'),
@@ -261,6 +272,8 @@ function render_modules (): void {
         switch ($module['_type']) {
             case 'intro':
                 $module['portrait'] = get_responsive_media($module['portrait'], $module['portrait_mobile'], 'm');
+                $module['showreel'] = get_showreel($module);
+                $module['offer_url'] = get_page_url_by_module('offers');
                 $module['collection_url'] = get_collection_url();
                 // -> Direkt zu den Foto- oder Videoprojekten (Projekte-Übersicht mit gesetztem Filter), nur wenn es solche gibt
                 $module['category_links'] = [];
