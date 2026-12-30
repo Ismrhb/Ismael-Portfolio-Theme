@@ -630,11 +630,11 @@ body {
    Titel und Button (.intro-rail) und Portrait (.intro-side) bleiben links stehen, während rechts die Projekte laufen. */
 [data-module="intro"] {
     /* -> TITEL AM ANFANG, HIER ANPASSEN (Handy: eigene Werte weiter unten bei «TITEL AM HANDY»)
-       Drittel-Raster: die Mitte des Titels liegt auf dem Kreuzungspunkt links unten.
+       Die Mitte des Titels liegt dort, wo Ismael sie eingezeichnet hat (links, knapp unter der Bildschirmmitte).
        --title-x: 0 = ganz links, 1 = ganz rechts / --title-y: 0 = ganz oben, 1 = ganz unten
        --title-size: 1 = Grösse wie nach dem Scrollen, 1.2 = 20 % grösser */
-    --title-x: 0.333;
-    --title-y: 0.667;
+    --title-x: 0.306;
+    --title-y: 0.557;
     --title-size: 1.2;
     --p: 0;
     --travel: 100svh;
