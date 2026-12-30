@@ -587,6 +587,10 @@ typingHeadings.forEach((typingHeading) => {
     setTimeout(() => {
         steps.at(-1)?.char.classList.remove('is-caret');
     }, delay + 900);
+    // -> Titel fertig: jetzt blendet der Button darunter ein
+    setTimeout(() => {
+        document.documentElement.classList.add('is-typing-done');
+    }, delay);
 });
 
 // -> Inhalte gleiten beim Scrollen herein (nur Elemente, die beim Laden noch nicht sichtbar sind)
@@ -684,6 +688,8 @@ if (introStage && !reduceMotion) {
         const settled = eased > 0.9;
         intro.classList.toggle('is-settled', settled);
         side.inert = !settled && !isMobile.matches;
+        // -> Handy: Titel und Button sind ganz ausgeblendet (gleicher Wert wie --title-fade im CSS)
+        intro.classList.toggle('is-title-gone', eased >= 0.34);
     };
     const step = () => {
         const target = travel ? Math.min(Math.max(window.scrollY / travel, 0), 1) : 1;
@@ -849,32 +855,6 @@ if (contactWords.length) {
                 showWord(spans, 0);
             });
         });
-    }
-
-    // -> Porträt auf der Startseite: Wörter wechseln beim Darüberfahren, auf dem Handy (Hinweis immer sichtbar) von selbst
-    const portrait = document.querySelector('[data-module="intro"] .intro-portrait');
-    const portraitLabel = portrait?.querySelector('.intro-portrait-hover');
-    if (portraitLabel && contactWords.length > 1) {
-        const spans = buildWordSwap(portraitLabel, contactWords);
-        let timer = null;
-        let index = 0;
-        const start = (delay) => {
-            clearInterval(timer);
-            timer = setInterval(() => {
-                index = (index + 1) % contactWords.length;
-                showWord(spans, index);
-            }, delay);
-        };
-        if (window.matchMedia('(hover: hover)').matches) {
-            portrait.addEventListener('mouseenter', () => start(wordDelay));
-            portrait.addEventListener('mouseleave', () => {
-                clearInterval(timer);
-                index = 0;
-                showWord(spans, 0);
-            });
-        } else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            start(wordDelay * 2);
-        }
     }
 
     // -> Titel des Kontaktformulars (Fenster und Baustein): Wörter wechseln von selbst, solange er sichtbar ist.

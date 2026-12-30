@@ -88,13 +88,13 @@ Container::make('post_meta', 'Module')
                 Field::make('textarea', 'tagline', 'Satz unter dem Namen')
                     ->set_rows(2)
                     ->set_help_text('Für wen und was du fotografierst, z.B. «Events, Portraits und Hochzeiten in Bern und Umgebung.»'),
-                Field::make('image', 'portrait', 'Porträt')->set_required()->set_width(33)
-                    ->set_help_text('Erscheint nur auf dem Handy, unter dem Showreel.'),
+                Field::make('image', 'portrait', 'Porträt')->set_width(33)
+                    ->set_help_text('Wird auf der Startseite zurzeit nicht angezeigt.'),
                 Field::make('image', 'portrait_mobile', 'Porträt (Mobile)')
-                    ->set_help_text('Optional')->set_width(33),
+                    ->set_help_text('Wird zurzeit nicht angezeigt.')->set_width(33),
                 Field::make('text', 'portrait_hover', 'Text auf dem Porträt')
                     ->set_default_value('Let’s talk')->set_width(33)
-                    ->set_help_text('Nur sichtbar, wenn unter Globales → Kontaktformular keine wechselnden Wörter eingetragen sind.'),
+                    ->set_help_text('Wird zurzeit nicht angezeigt.'),
                 // -> Showreel: grosses Bild/Video am Anfang, das beim Scrollen in die Projektspalte wandert
                 Field::make('file', 'showreel_video', 'Showreel (Video)')
                     ->set_type(['video'])->set_width(33)
@@ -272,7 +272,6 @@ function render_modules (): void {
         // -> Modifiziere die Daten des Moduls, falls nötig, basierend auf dem Modultyp
         switch ($module['_type']) {
             case 'intro':
-                $module['portrait'] = get_responsive_media($module['portrait'], $module['portrait_mobile'], 'm');
                 $module['showreel'] = get_showreel($module);
                 $module['offer_url'] = get_page_url_by_module('offers');
                 $module['collection_url'] = get_collection_url();

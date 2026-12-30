@@ -629,6 +629,13 @@ body {
    main.js setzt dafür --p (0 = Anfang, 1 = angekommen); alle Positionen werden daraus berechnet.
    Titel und Button (.intro-rail) und Portrait (.intro-side) bleiben links stehen, während rechts die Projekte laufen. */
 [data-module="intro"] {
+    /* -> TITEL AM ANFANG, HIER ANPASSEN (Handy: eigene Werte weiter unten bei «TITEL AM HANDY»)
+       Drittel-Raster: die Mitte des Titels liegt auf dem Kreuzungspunkt links unten.
+       --title-x: 0 = ganz links, 1 = ganz rechts / --title-y: 0 = ganz oben, 1 = ganz unten
+       --title-size: 1 = Grösse wie nach dem Scrollen, 1.2 = 20 % grösser */
+    --title-x: 0.333;
+    --title-y: 0.667;
+    --title-size: 1.2;
     --p: 0;
     --travel: 100svh;
     /* -> Das Showreel füllt den ganzen Bildschirm; der Header liegt darüber und kommt erst beim Scrollen (siehe unten) */
@@ -658,9 +665,13 @@ body {
     --now-left: calc(var(--reel-left) * var(--p));
     --now-right: calc(var(--reel-right) * var(--p));
     --now-radius: min(var(--radius-l), calc(var(--radius-l) * 4 * var(--p)));
-    --heading-start: calc(var(--window) - var(--space-6) - var(--offer-height) - var(--space-4) - var(--heading-height));
+    /* -> Auf niedrigen Bildschirmen rückt der Titel etwas hoch, damit der Button darunter Platz hat */
+    --heading-start: min(
+        var(--title-y) * var(--window) - var(--heading-height) * var(--title-size) / 2,
+        var(--window) - var(--space-4) - var(--offer-height) - var(--space-4) - var(--heading-height) * var(--title-size)
+    );
     --heading-top: calc(var(--heading-start) + (var(--heading-end) - var(--heading-start)) * var(--p));
-    --start-left: max(var(--space-7), var(--page-inset-vw));
+    --title-scale: calc(1 + (var(--title-size) - 1) * (1 - var(--p)));
     display: grid;
     width: 100%;
     & > * {
@@ -687,14 +698,18 @@ body {
     & .intro-heading,
     & .intro-offer {
         /* -> Bewegt wird mit transform statt top/left: läuft ruhiger und gilt bei Google nicht als springendes Layout */
-        --x: calc(var(--start-left) + (var(--column-center) - var(--start-left)) * var(--p) - 50% * var(--p));
+        --start-x: max(var(--gap-around), var(--title-x) * 100vw - 50% * var(--own-size));
+        --x: calc(var(--start-x) * (1 - var(--p)) + (var(--column-center) - 50%) * var(--p));
         position: absolute;
         top: 0;
         left: 0;
         transform: translate(var(--x), var(--y));
     }
     & .intro-heading {
+        --own-size: var(--title-size);
         --y: var(--heading-top);
+        transform: translate(var(--x), var(--y)) scale(var(--title-scale));
+        transform-origin: 0 0;
         display: flex;
         flex-direction: column;
         width: max-content;
@@ -716,7 +731,8 @@ body {
         }
     }
     & .intro-offer {
-        --y: calc(var(--heading-top) + var(--heading-height) + var(--offer-gap));
+        --own-size: 1;
+        --y: calc(var(--heading-top) + var(--heading-height) * var(--title-scale) + var(--offer-gap));
         display: inline-flex;
         justify-content: center;
         align-items: center;
@@ -739,7 +755,7 @@ body {
         height: calc(var(--window) - var(--side-top));
         opacity: calc((var(--p) - 0.7) / 0.3);
         /* -> kommt im gleichen Abstand mit Titel und Button nach oben */
-        transform: translateY(calc(var(--heading-top) - var(--heading-end)));
+        transform: translateY(calc(var(--heading-top) - var(--heading-end) + var(--heading-height) * (var(--title-scale) - 1)));
     }
     /* -> Anklickbar erst, wenn die Buttons sichtbar sind (.is-settled aus main.js) */
     &.is-settled .intro-side-inner {
@@ -787,12 +803,6 @@ body {
     --window: calc(100svh - var(--header-height) - var(--admin-bar));
     --window-top: calc(var(--header-height) + var(--admin-bar));
     --head: 0px;
-}
-/* -> Das Portrait gibt es nur auf dem Handy im Feed, auf dem Desktop bleibt links bewusst Raum */
-@media (min-width: 769px) {
-    [data-module="intro"] .intro-side .intro-portrait {
-        display: none;
-    }
 }
 /* -> Header auf der Startseite: liegt über dem Showreel und gleitet erst herein, wenn man etwas gescrollt hat
    (.has-header setzt main.js auf html). Mit der Tastatur erscheint er sofort. */
@@ -873,7 +883,7 @@ body:has(.showreel) > [data-layout="header"] {
         position: absolute;
         inset: 0;
         z-index: 2;
-        background: linear-gradient(to right, rgb(0 0 0 / 0.62) 0 42%, transparent 76%);
+        background: linear-gradient(to right, rgb(0 0 0 / 0.62) 0 50%, transparent 82%);
         opacity: calc((0.85 - var(--p)) / 0.4);
         pointer-events: none;
     }
@@ -914,54 +924,6 @@ body:has(.showreel) > [data-layout="header"] {
     from { transform: scale(1); }
     to { transform: scale(1.06); }
 }
-[data-module="intro"] {
-    & .intro-portrait {
-        position: relative;
-        display: block;
-        width: 100%;
-        border-radius: var(--radius-l);
-        overflow: clip;
-        box-shadow: var(--shadow);
-        & .intro-portrait-image img {
-            width: 100%;
-            aspect-ratio: 3 / 2;
-            object-fit: cover;
-            transition: filter 0.4s, transform 0.6s var(--ease);
-        }
-        & .intro-portrait-hover {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            /* -> gleiches Format wie die Kontakt-Buttons */
-            display: inline-flex;
-            align-items: center;
-            min-height: 44px;
-            padding: var(--space-1) var(--space-2);
-            border-radius: var(--radius-s);
-            background-color: var(--color-blue);
-            color: var(--color-cream);
-            font: var(--font-button);
-            white-space: nowrap;
-            opacity: 0;
-            transform: translate(-50%, -50%);
-            transition: opacity 0.4s, background-color 0.25s;
-            /* -> wie die Kontakt-Buttons: dunkel, sobald die Maus direkt darauf ist */
-            &:hover {
-                background-color: var(--color-dark);
-            }
-        }
-        &:hover,
-        &:focus-visible {
-            & .intro-portrait-image img {
-                filter: blur(6px) brightness(0.85);
-                transform: scale(1.04);
-            }
-            & .intro-portrait-hover {
-                opacity: 1;
-            }
-        }
-    }
-}
 /* -> Tipp-Animation "Ciao, ich bin Ismael" (Startseite, erster Besuch). Die Buchstaben haben von Anfang an
    ihren Platz und werden nur sichtbar geschaltet, darum verschiebt sich beim Tippen nichts. */
 .is-typing [data-module="intro"] .intro-heading > span {
@@ -994,6 +956,21 @@ body:has(.showreel) > [data-layout="header"] {
 }
 @keyframes typing-caret {
     50% { opacity: 0; }
+}
+/* -> Der Button unter dem Titel wartet, bis fertig getippt ist (.is-typing-done aus main.js), und blendet dann sanft ein.
+   Sein Platz ist von Anfang an reserviert. Läuft das Script nicht, erscheint er nach 3 s mit dem Titel. */
+.is-typing [data-module="intro"] .intro-offer {
+    visibility: hidden;
+    animation: typing-fallback 0s 3s forwards;
+}
+.is-typing-js:not(.is-typing-done) [data-module="intro"] .intro-offer {
+    visibility: hidden;
+}
+.is-typing-done [data-module="intro"] .intro-offer {
+    animation: offer-in 1s ease-out backwards;
+}
+@keyframes offer-in {
+    from { opacity: 0; }
 }
 /* -> Bildausschnitt des Titelbilds (Feld «Bildausschnitt» im Projekt), überall wo es zugeschnitten wird */
 :is(.project-teaser, .project-highlight, .more-project) :is(img, video) {
@@ -1057,15 +1034,6 @@ body:has(.showreel) > [data-layout="header"] {
     }
 }
 
-/* -> Touch-Geräte kennen kein Hovern: Hinweis "Let’s talk" immer zeigen */
-@media (hover: none) {
-    [data-module="intro"] .intro-portrait .intro-portrait-hover {
-        top: auto;
-        bottom: var(--space-2);
-        opacity: 1;
-        transform: translateX(-50%);
-    }
-}
 
 .project-highlight {
     & .project-highlight-link {
@@ -2458,7 +2426,6 @@ main.is-404 p.lead {
     }
     [data-module="intro"] {
         --column-gap: var(--space-4);
-        --start-left: var(--space-4);
     }
     [data-module="hero-image"] {
         & .hero-image-heading {
@@ -2592,9 +2559,15 @@ main.is-404 p.lead {
         padding-bottom: var(--gap-section);
     }
 
-    /* -> Startseite auf dem Handy: das Standbild wird beim Scrollen kleiner und bekommt einen Rahmen, der Titel blendet aus,
-       der Button zum Angebot bleibt auf dem Bild. Danach folgen Portrait und Projekte untereinander. */
+    /* -> Startseite auf dem Handy: das Standbild wird beim Scrollen kleiner und bekommt einen Rahmen, Titel und Button
+       blenden dabei aus. Danach folgen die Buttons «Foto» und «Video» und die Projekte untereinander. */
     [data-module="intro"] {
+        /* -> TITEL AM HANDY, HIER ANPASSEN. Der Titel ist fast so breit wie der Bildschirm, darum beginnt er am linken Rand */
+        --title-x: 0.333;
+        --title-y: 0.667;
+        --title-size: 1.1;
+        /* -> Titel und Button: 1 am Anfang, 0 nach gut einem Drittel des Scrollwegs */
+        --title-fade: calc((0.34 - var(--p)) / 0.3);
         --travel: 60svh;
         --text-display: var(--text-3xl);
         --column: 0px;
@@ -2602,9 +2575,9 @@ main.is-404 p.lead {
         --reel-right: var(--gap-around);
         --reel-top: calc(var(--head) + var(--space-3));
         --reel-height: min((100vw - 2 * var(--gap-around)) * 1.25, var(--window) - var(--head) - 120px);
-        --start-left: var(--gap-around);
-        /* -> Abstand von Titel und Button zum unteren Bildrand */
-        --text-bottom: var(--space-4);
+        /* -> Titel und Button wandern mit dem unteren Bildrand nach oben */
+        --heading-top: calc(var(--heading-start) - (var(--window) - var(--now-top) - var(--now-height)));
+        --offer-gap: var(--space-4);
         grid-template-columns: minmax(0, 1fr);
         & .intro-flow {
             display: contents;
@@ -2612,6 +2585,8 @@ main.is-404 p.lead {
         & > .intro-rail,
         & .intro-stage {
             grid-area: 1 / 1;
+            /* -> Was folgt, schliesst direkt an das verkleinerte Showreel an */
+            margin-bottom: calc(var(--reel-top) + var(--reel-height) + var(--space-4) - var(--window));
         }
         & .intro-rail {
             height: calc(var(--window) + var(--travel));
@@ -2628,14 +2603,12 @@ main.is-404 p.lead {
         }
         & .intro-heading,
         & .intro-offer {
-            --x: calc(var(--now-left) + var(--gap-around) - var(--p) * var(--space-1));
+            --x: calc(var(--start-x) + var(--now-left) - var(--p) * var(--space-1));
+            opacity: var(--title-fade);
         }
-        & .intro-offer {
-            --y: calc(var(--now-top) + var(--now-height) - var(--text-bottom) - var(--offer-height) + var(--p) * var(--space-2));
-        }
-        & .intro-heading {
-            --y: calc(var(--now-top) + var(--now-height) - var(--text-bottom) - var(--offer-height) - var(--space-4) - var(--heading-height));
-            opacity: calc((0.5 - var(--p)) / 0.35);
+        /* -> Ganz ausgeblendet: Button weder anklickbar noch mit der Tastatur erreichbar (.is-title-gone aus main.js) */
+        &.is-title-gone .intro-offer {
+            visibility: hidden;
         }
         & .showreel-veil {
             background: linear-gradient(to top, rgb(0 0 0 / 0.62) 0 52%, transparent 84%);
@@ -2645,8 +2618,10 @@ main.is-404 p.lead {
             grid-area: 2 / 1;
             z-index: auto;
             width: auto;
-            margin-top: calc(var(--reel-top) + var(--reel-height) + var(--space-4) - var(--window));
             pointer-events: auto;
+        }
+        @media (max-width: 389px) {
+            --title-size: 1;
         }
         /* -> Ohne Showreel stehen Titel und Button einfach oben auf Creme */
         &:not(:has(.showreel)) {
@@ -2654,17 +2629,20 @@ main.is-404 p.lead {
             --reel-top: 0px;
             --window: calc(var(--heading-height) + var(--offer-height) + var(--space-8));
             --reel-height: var(--window);
-            & > .intro-side {
-                margin-top: 0;
-            }
-            & .intro-heading {
-                opacity: 1;
+            --heading-start: var(--space-5);
+            --title-fade: 1;
+            & > .intro-rail {
+                margin-bottom: 0;
             }
         }
-        /* -> Bewegung reduziert: Titel bleibt auf dem Bild stehen */
+        /* -> Ohne JavaScript bleibt der Titel auf dem Bild stehen */
+        @media (scripting: none) {
+            --title-fade: 1;
+        }
+        /* -> Bewegung reduziert: Titel und Button bleiben auf dem Bild stehen */
         @media (prefers-reduced-motion: reduce) {
             --travel: 0px;
-            & .intro-heading,
+            --title-fade: 1;
             & .showreel-veil {
                 opacity: 1;
             }
@@ -2683,17 +2661,6 @@ main.is-404 p.lead {
         }
         & .intro-categories {
             width: 100%;
-        }
-        & .intro-portrait {
-            margin-top: var(--space-4);
-            /* -> Mobil öffnet das Portrait nicht das Formular, dafür gibt es den Kontakt-Button oben */
-            pointer-events: none;
-            & .intro-portrait-image img {
-                aspect-ratio: 4 / 5;
-            }
-            & .intro-portrait-hover {
-                display: none;
-            }
         }
         & .intro-projects,
         & .intro-stage + .intro-projects {

@@ -44,16 +44,6 @@ $heading = function (string $tag, string $attributes = '') use ($data): void { ?
             <?php if (!empty($data['tagline'])) : ?>
                 <p class="intro-tagline"><?= esc_html($data['tagline']) ?></p>
             <?php endif; ?>
-            <?php // -> Portrait: nur auf dem Handy sichtbar (und nur dort geladen) ?>
-            <button class="intro-portrait" type="button" data-contact-open aria-label="Kontaktformular öffnen">
-                <?php get_template_part('frontend/views/partials/picture', null, [
-                    'media' => $data['portrait'],
-                    'class' => 'intro-portrait-image',
-                    'sizes' => '(max-width: 768px) 100vw, 40vw',
-                ]) ?>
-                <?php // -> Erstes der wechselnden Wörter (Globales), sonst der feste Text; main.js lässt die Wörter wechseln ?>
-                <span class="intro-portrait-hover" aria-hidden="true"><?= esc_html(get_globals_form()['words'][0] ?? $data['portrait_hover']) ?></span>
-            </button>
         </div>
     </div>
     <div class="intro-flow">
