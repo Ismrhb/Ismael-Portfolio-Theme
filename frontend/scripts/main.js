@@ -673,6 +673,11 @@ observeTeaserVideos();
 
 // -> Startseite: Showreel wandert beim Scrollen in die Projektspalte. --p läuft von 0 bis 1, die Lage rechnet das CSS aus.
 // Der Wert zieht weich nach, damit es auch mit dem Mausrad nicht ruckelt. Bei "Bewegung reduzieren" gilt gleich der Endzustand.
+// -> Header ist weg, solange am Anfang oder am Abschluss ein Bild den Bildschirm füllt
+let introHeader = false;
+let outroFull = false;
+const updateHeader = () => document.documentElement.classList.toggle('has-header', introHeader && !outroFull);
+
 if (introStage && !reduceMotion) {
     const side = intro.querySelector('.intro-side');
     let travel = introTravel();
@@ -683,7 +688,8 @@ if (introStage && !reduceMotion) {
         const eased = current * current * (3 - 2 * current);
         intro.style.setProperty('--p', eased.toFixed(4));
         // -> Header kommt ins Bild, sobald die Hälfte des Wegs gescrollt ist
-        document.documentElement.classList.toggle('has-header', current >= 0.5);
+        introHeader = current >= 0.5;
+        updateHeader();
         // -> Buttons «Foto» und «Video» erst bedienbar, wenn sie sichtbar sind (auf dem Handy stehen sie immer normal in der Seite)
         const settled = eased > 0.9;
         intro.classList.toggle('is-settled', settled);
@@ -714,11 +720,38 @@ if (introStage && !reduceMotion) {
     });
 }
 
+// -> Abschluss der Startseite: gleiche Bewegung rückwärts, --p läuft von 1 (kleines Bild) bis 0 (Vollbild)
+const outro = document.querySelector('[data-outro]');
+if (outro && !reduceMotion) {
+    let current = null;
+    let frame = null;
+    const step = () => {
+        const travel = outro.offsetHeight - outro.firstElementChild.offsetHeight;
+        const target = Math.min(Math.max(-outro.getBoundingClientRect().top / travel, 0), 1);
+        const next = current === null || Math.abs(target - current) < 0.001 ? target : current + (target - current) * 0.18;
+        if (next !== current) {
+            current = next;
+            const eased = current * current * (3 - 2 * current);
+            outro.style.setProperty('--p', (1 - eased).toFixed(4));
+            outro.classList.toggle('is-full', eased > 0.5);
+            outroFull = current >= 0.4;
+            updateHeader();
+        }
+        frame = next !== target ? requestAnimationFrame(step) : null;
+    };
+    const queue = () => {
+        frame ??= requestAnimationFrame(step);
+    };
+    step();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+}
+
 // -> Showreel: ein Video in Schlaufe oder Fotos und Titelvideos im Wechsel. Läuft nur auf dem Desktop; auf dem Handy,
 // bei "Bewegung reduzieren" und im Datensparmodus bleibt das Standbild und es wird nichts weiter geladen.
-const showreel = document.querySelector('[data-showreel]');
+const showreels = reduceMotion || navigator.connection?.saveData ? [] : document.querySelectorAll('[data-showreel]');
 
-if (showreel && !reduceMotion && !navigator.connection?.saveData) {
+showreels.forEach((showreel) => {
     const slides = [...showreel.querySelectorAll('.showreel-slide')];
     const pauseButton = showreel.querySelector('.showreel-pause');
     const photoTime = 4500;
@@ -803,7 +836,7 @@ if (showreel && !reduceMotion && !navigator.connection?.saveData) {
     }).observe(showreel);
     document.addEventListener('visibilitychange', update);
     isMobile.addEventListener('change', update);
-}
+});
 
 // -> Kontakt-Buttons: beim Darüberfahren wechselt «Kontakt» durch kurze Wörter (Globales → Kontaktformular),
 // z.B. «Kaffee?», «Telefon?», «Frage?». Alle Wörter liegen übereinander, so bleibt der Button gleich breit.

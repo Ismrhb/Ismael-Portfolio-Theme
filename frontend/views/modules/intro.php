@@ -70,3 +70,27 @@ $heading = function (string $tag, string $attributes = '') use ($data): void { ?
         </div>
     </div>
 </section>
+<?php if ($data['showreel']) : ?>
+    <?php
+    $question = $data['cta_title'] ?? 'Lust auf ein gemeinsames Projekt?';
+    // -> Gleiche Bilder und Videos wie am Anfang, aber mit einem anderen beginnend
+    $closing = array_merge(array_slice($data['showreel'], 2), array_slice($data['showreel'], 0, 2));
+    ?>
+    <section class="outro" data-outro>
+        <div class="outro-window">
+            <h2 class="outro-title"><?= esc_html($question) ?></h2>
+            <div class="outro-front">
+                <div class="outro-actions">
+                    <button class="button-contact" type="button" data-contact-open>Kontakt</button>
+                    <?php if ($data['collection_url']) : ?>
+                        <a class="outro-link" href="<?= esc_url($data['collection_url']) ?>">oder alle Projekte ansehen</a>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <?php get_template_part('frontend/views/partials/showreel', null, ['slides' => $closing, 'eager' => false]) ?>
+            <div class="outro-light" aria-hidden="true">
+                <div class="outro-title"><?= esc_html($question) ?></div>
+            </div>
+        </div>
+    </section>
+<?php endif; ?>

@@ -804,6 +804,128 @@ body {
     --window-top: calc(var(--header-height) + var(--admin-bar));
     --head: 0px;
 }
+/* -> Abschluss der Startseite: die gleiche Bewegung wie am Anfang, gespiegelt und rückwärts. Das Bild beginnt klein in der
+   linken Spalte und füllt am Schluss den Bildschirm; Frage und Kontakt stehen rechts, die Frage wächst mit.
+   main.js setzt --p von 1 (klein) bis 0 (Vollbild), darum gelten für .showreel die gleichen Rechnungen wie am Anfang. */
+.outro {
+    /* -> Lage und Grösse der Frage am Schluss, hier anpassen (0 = links/oben, 1 = rechts/unten) */
+    --title-x: 0.694;
+    --title-y: 0.557;
+    --title-size: 1.5;
+    --title-font: clamp(var(--text-l), 3.35vw, var(--text-2xl));
+    --p: 1;
+    --travel: 100svh;
+    --window: calc(100svh - var(--admin-bar));
+    --reel-left: var(--page-inset-vw);
+    --reel-right: calc(41.4vw + var(--space-6));
+    --reel-height: min((58.6vw - var(--space-6) - var(--page-inset-vw)) * 0.625, var(--window) - var(--header-height) - var(--space-7));
+    /* -> Das kleine Bild steht in der Mitte zwischen Header und unterem Rand */
+    --reel-top: calc((var(--window) + var(--header-height) - var(--reel-height)) / 2);
+    --now-height: calc(var(--window) + (var(--reel-height) - var(--window)) * var(--p));
+    --now-top: calc(var(--reel-top) * var(--p));
+    --now-left: calc(var(--reel-left) * var(--p));
+    --now-right: calc(var(--reel-right) * var(--p));
+    --now-radius: min(var(--radius-l), calc(var(--radius-l) * 4 * var(--p)));
+    /* -> Mitte der Textgruppe: zuerst in der rechten Spalte neben dem Bild, am Schluss auf dem Bild */
+    --text-x: calc((100vw - (41.4vw + var(--page-inset-vw)) / 2) * var(--p) + var(--title-x) * 100vw * (1 - var(--p)));
+    --text-y: calc((var(--reel-top) + var(--reel-height) / 2) * var(--p) + var(--title-y) * var(--window) * (1 - var(--p)));
+    height: calc(var(--window) + var(--travel));
+    width: 100%;
+    /* -> Rückt näher an das letzte Projekt, damit dazwischen keine grosse Lücke entsteht */
+    margin-top: calc(-1 * min(var(--reel-top) - var(--header-height), 22svh));
+    & .outro-window {
+        position: sticky;
+        top: var(--admin-bar);
+        height: var(--window);
+        overflow: clip;
+    }
+    & .outro-light {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        color: var(--color-cream);
+        clip-path: inset(var(--now-top) var(--now-right) calc(100% - var(--now-top) - var(--now-height)) var(--now-left) round var(--now-radius));
+        pointer-events: none;
+    }
+    & .outro-front {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+    }
+    & .outro-title,
+    & .outro-actions {
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+    & > .outro-window > .outro-title {
+        z-index: 0;
+    }
+    & .outro-title {
+        width: max-content;
+        max-width: 10.5em;
+        font: normal var(--title-font)/1.1 var(--font-serif);
+        text-align: center;
+        text-wrap: balance;
+        transform: translate(calc(var(--text-x) - 50%), calc(var(--text-y) - 100%)) scale(calc(1 + (var(--title-size) - 1) * (1 - var(--p))));
+        transform-origin: 50% 100%;
+    }
+    & .outro-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-1);
+        transform: translate(calc(var(--text-x) - 50%), calc(var(--text-y) + var(--space-4)));
+        pointer-events: auto;
+    }
+    & .button-contact {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        min-width: 240px;
+        min-height: 48px;
+    }
+    & .outro-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font: var(--font-button);
+        transition: color 0.3s;
+    }
+    &.is-full .outro-link {
+        color: var(--color-cream);
+    }
+    & .showreel {
+        z-index: 1;
+    }
+    & .showreel .showreel-veil {
+        background: linear-gradient(to left, rgb(0 0 0 / 0.62) 0 50%, transparent 82%);
+    }
+    & .showreel-pause {
+        right: auto;
+        left: var(--inset-corner);
+    }
+}
+/* -> Mit dem grossen Abschluss braucht es die kleine Frage unter den Projekten nicht */
+[data-module="intro"]:has(+ .outro) .cta {
+    display: none;
+}
+[data-page]:has(> .outro) {
+    padding-bottom: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+    .outro {
+        --p: 0 !important;
+        --travel: 0px;
+    }
+}
+@media (scripting: none) {
+    .outro {
+        --p: 0;
+        --travel: 0px;
+    }
+}
 /* -> Header auf der Startseite: liegt über dem Showreel und gleitet erst herein, wenn man etwas gescrollt hat
    (.has-header setzt main.js auf html). Mit der Tastatur erscheint er sofort. */
 body:has(.showreel) > [data-layout="header"] {
@@ -817,6 +939,9 @@ body:has(.showreel) > [data-layout="header"] {
     }
 }
 @media (prefers-reduced-motion: reduce) {
+    .outro .outro-link {
+        color: var(--color-cream);
+    }
     [data-module="intro"] {
         --p: 1 !important;
         --travel: 0px;
@@ -2559,6 +2684,51 @@ main.is-404 p.lead {
         padding-bottom: var(--gap-section);
     }
 
+    /* -> Abschluss auf dem Handy: das Bild wächst zum Vollbild, dann blenden Frage und Kontakt darauf ein */
+    .outro {
+        --title-x: 0.5;
+        --title-y: 0.56;
+        --title-size: 1;
+        --title-font: 40px;
+        --travel: 60svh;
+        --reel-left: var(--gap-around);
+        --reel-right: var(--gap-around);
+        --reel-top: calc(var(--header-height) + var(--space-3));
+        --reel-height: min((100vw - 2 * var(--gap-around)) * 1.25, var(--window) - var(--header-height) - 120px);
+        margin-top: calc(-1 * var(--space-5));
+        --text-x: 50vw;
+        --title-fade: calc((0.4 - var(--p)) / 0.3);
+        & .outro-title {
+            max-width: calc(100vw - 2 * var(--gap-around));
+        }
+        /* -> Dunkle Frage unsichtbar, bleibt aber für Screenreader da (sichtbar ist die helle auf dem Bild) */
+        & > .outro-window > .outro-title {
+            opacity: 0;
+        }
+        & .outro-light {
+            clip-path: none;
+        }
+        & .outro-light .outro-title,
+        & .outro-actions {
+            opacity: var(--title-fade);
+        }
+        &:not(.is-full) .outro-actions {
+            visibility: hidden;
+        }
+        & .showreel .showreel-veil {
+            background: linear-gradient(to top, rgb(0 0 0 / 0.62) 0 60%, transparent 90%);
+            opacity: calc((0.7 - var(--p)) / 0.4);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            & .outro-actions {
+                visibility: visible !important;
+            }
+        }
+    }
+    [data-page]:has(> .outro) {
+        padding-bottom: 0 !important;
+    }
+
     /* -> Startseite auf dem Handy: das Standbild wird beim Scrollen kleiner und bekommt einen Rahmen, Titel und Button
        blenden dabei aus. Danach folgen die Buttons «Foto» und «Video» und die Projekte untereinander. */
     [data-module="intro"] {
@@ -2995,7 +3165,7 @@ main.is-404 p.lead {
         margin: 0 auto;
         padding-bottom: var(--gap-section);
     }
-    main:has(.cta, [data-module="contact"]) ~ .page-cta {
+    main:has(.cta, .outro, [data-module="contact"]) ~ .page-cta {
         display: none;
     }
 

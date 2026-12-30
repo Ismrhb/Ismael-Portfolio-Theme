@@ -11,7 +11,7 @@ $slides = $args['slides'];
                 'alt' => '',
                 'class' => 'showreel-image',
                 'sizes' => '(max-width: 768px) 60vh, 100vw',
-                'eager' => $index === 0,
+                'eager' => $index === 0 && ($args['eager'] ?? true),
             ]) ?>
             <?php if ($slide['video']) : ?>
                 <video class="showreel-video" muted playsinline preload="none" aria-hidden="true"<?= count($slides) === 1 ? ' loop' : '' ?> data-src="<?= esc_url($slide['video']) ?>"></video>
