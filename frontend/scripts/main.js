@@ -728,9 +728,10 @@ if (showreel && !reduceMotion && !navigator.connection?.saveData) {
         previous.classList.add('is-previous');
         slides[index].hidden = false;
         slides[index].classList.add('is-active');
-        // -> Altes Video erst anhalten, wenn das neue Bild ganz eingeblendet ist
+        // -> Altes Bild erst ausblenden und anhalten, wenn das neue ganz da ist (sonst blitzt es am Rand hervor)
         setTimeout(() => {
             if (!previous.classList.contains('is-active')) {
+                previous.classList.remove('is-previous');
                 videoOf(previous)?.pause();
             }
         }, 900);
