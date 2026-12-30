@@ -260,7 +260,15 @@ document.querySelectorAll('[data-module="collection"]').forEach((collection) => 
         tools.classList.toggle('is-open', open);
         toggle.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-label', open ? 'Filter ausblenden' : 'Filter einblenden');
+        updateFilterEdges();
     };
+    // -> Handy: Rand der Filterleiste nur auf der Seite ausblenden, auf der noch Kategorien kommen
+    const updateFilterEdges = () => {
+        filter.classList.toggle('has-more-start', filter.scrollLeft > 1);
+        filter.classList.toggle('has-more-end', filter.scrollLeft + filter.clientWidth < filter.scrollWidth - 1);
+    };
+    filter.addEventListener('scroll', updateFilterEdges, { passive: true });
+    window.addEventListener('resize', updateFilterEdges);
     toggle.addEventListener('click', () => setFilterOpen(filter.hidden));
     // -> Immer nur eine Kategorie aktiv (oder "Alle"); Auswahl aus der URL übernehmen, z.B. ?kategorie=video
     const slugs = buttons.map((button) => button.dataset.filter).filter(Boolean);
@@ -343,6 +351,7 @@ const setupLoopTrack = (track, itemSelector, startIndex = null) => {
     });
     // -> Für den Endloseffekt je eine Kopie aller Elemente vor und nach den Originalen
     if (originals.length > 2) {
+        track.classList.add('is-endless');
         const makeCopies = () => originals.map((item) => {
             const copy = item.cloneNode(true);
             copy.dataset.clone = item.dataset.index;
@@ -908,7 +917,8 @@ const snowCanvas = document.querySelector('.snow');
 if (snowCanvas && !reduceMotion) {
     const context = snowCanvas.getContext('2d');
     const styles = getComputedStyle(document.documentElement);
-    const cream = styles.getPropertyValue('--color-cream').trim() || '#fffeec';
+    const cream = styles.getPropertyValue('--color-cream').trim();
+    const dark = styles.getPropertyValue('--color-dark').trim();
     let width = 0;
     let height = 0;
     let flakes = [];
@@ -941,7 +951,7 @@ if (snowCanvas && !reduceMotion) {
         last = now;
         context.clearRect(0, 0, width, height);
         context.fillStyle = cream;
-        context.shadowColor = 'rgba(73, 74, 69, 0.45)';
+        context.shadowColor = `color-mix(in srgb, ${dark} 45%, transparent)`;
         context.shadowBlur = 2;
         flakes.forEach((flake, index) => {
             flake.y += flake.speed * delta;

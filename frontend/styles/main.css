@@ -4,10 +4,11 @@
 /* Definition of base styles. */
 :root {
     /* colors (60 % Creme, 30 % Dunkelgrau, 10 % Blau für Aktionen, Grün nur für Kategorie-Labels) */
-    --color-cream: #fffeec;
-    --color-dark: #494a45;
-    --color-blue: #1b4a6f;
-    --color-green: #1c7f60;
+    --color-cream: oklch(99.30% 0.0235 104.2); /* #fffeec */
+    --color-dark: oklch(40.65% 0.0083 116.0); /* #494a45 */
+    --color-blue: oklch(39.60% 0.0806 245.7); /* #1b4a6f */
+    --color-green: oklch(53.34% 0.1008 166.8); /* #1c7f60 */
+    --color-line: rgb(0 0 0 / 0.1);
     /* spacing (8-px-Raster) */
     --space-1: 8px;
     --space-2: 16px;
@@ -20,6 +21,9 @@
     /* radii */
     --radius-s: 6px;
     --radius-l: 20px;
+    /* -> Feld in der Ecke eines Bildes: äusserer Radius minus Abstand zum Bildrand */
+    --inset-corner: var(--space-2);
+    --radius-inner: max(0px, calc(var(--radius-l) - var(--inset-corner)));
     /* font sizes */
     --text-xs: 14px;
     --text-s: 16px;
@@ -29,6 +33,9 @@
     --text-2xl: 48px;
     --text-3xl: 88px;
     --text-display: clamp(var(--text-2xl), 7vw, var(--text-3xl));
+    /* -> Abschnittstitel und Kartentitel (Projekte, Angebote); auf dem Handy je eine Stufe kleiner */
+    --text-section: var(--text-2xl);
+    --text-card: var(--text-xl);
     /* layout */
     --gap-around: var(--space-4);
     --gap-section: var(--space-7);
@@ -41,21 +48,25 @@
     --aside-gap: var(--space-5);
     --header-height: 80px;
     --admin-bar: var(--wp-admin--admin-bar--height, 0px);
-    --line: 3px solid var(--color-dark);
+    --line: 1px solid var(--color-line);
+    /* -> Weicher Rand der Karussells */
+    --fade: clamp(16px, 4vw, 64px);
     --shadow: 0 4px 18px rgb(0 0 0 / 0.16);
     --focus-color: var(--color-blue);
     /* fonts */
     --font-serif: 'DM Serif Display', Georgia, serif;
     --font-sans: 'Montserrat', Arial, sans-serif;
     --font-display: normal var(--text-display)/1 var(--font-serif);
-    --font-h2: normal var(--text-xl)/1.15 var(--font-serif);
+    --font-section: normal var(--text-section)/1.1 var(--font-serif);
+    --font-h2: normal var(--text-card)/1.15 var(--font-serif);
     --font-h3: normal var(--text-l)/1.2 var(--font-serif);
     --font-lead: normal var(--text-l)/1.4 var(--font-serif);
     --font-body: 400 var(--text-s)/1.55 var(--font-sans);
     --font-small: 400 var(--text-xs)/1.45 var(--font-sans);
     --font-label: 700 var(--text-xs)/1.3 var(--font-sans);
-    --font-button: 700 var(--text-s)/1.3 var(--font-sans);
+    --font-button: normal var(--text-m)/1.2 var(--font-serif);
     /* motion */
+    --swap-time: 0.2s;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     /* -> Weicheres Abbremsen für das Hereingleiten: startet ruhiger und gleitet länger aus */
     --ease-glide: cubic-bezier(0.33, 1, 0.68, 1);
@@ -108,7 +119,7 @@ body {
     border-radius: var(--radius-s);
     background-color: var(--color-blue);
     color: var(--color-cream);
-    font: normal var(--text-l)/1.1 var(--font-serif);
+    font: var(--font-button);
     transition: background-color 0.25s;
     &:hover {
         background-color: var(--color-dark);
@@ -170,7 +181,7 @@ body {
 }
 .section-title {
     margin-bottom: var(--space-3);
-    font: normal var(--text-2xl)/1.1 var(--font-serif);
+    font: var(--font-section);
 }
 .section-header {
     margin-bottom: var(--space-5);
@@ -203,14 +214,14 @@ body {
     align-items: flex-start;
     gap: var(--space-3);
     & .cta-title {
-        font: var(--font-h2);
+        font: var(--font-section);
     }
     & .cta-link {
         display: inline-flex;
         align-items: center;
         min-height: 44px;
         margin-top: calc(-1 * var(--space-2));
-        font: italic var(--text-s)/1.4 var(--font-serif);
+        font: var(--font-button);
         transition: color 0.25s;
         &:hover {
             color: var(--color-blue);
@@ -242,7 +253,7 @@ body {
         display: block;
         padding: 0 var(--space-1);
         border-radius: var(--radius-s);
-        font: italic var(--text-l)/1.5 var(--font-serif);
+        font: normal var(--text-m)/1.6 var(--font-serif);
         white-space: nowrap;
         background: linear-gradient(var(--color-blue), var(--color-blue)) no-repeat left / 0% 100%;
         transition: background-size 0.3s var(--ease), color 0.3s;
@@ -251,6 +262,14 @@ body {
             background-size: 100% 100%;
             color: var(--color-cream);
         }
+    }
+}
+/* -> Tablet: Menüpunkte mit 44 px Klickfläche */
+@media (hover: none) {
+    [data-layout="header"] .nav-link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
     }
 }
 [data-layout="footer"] {
@@ -284,12 +303,19 @@ body {
     }
     & .socials {
         display: flex;
-        gap: var(--space-4);
+        gap: var(--space-2);
         margin-left: var(--space-3);
         & .social {
-            display: block;
+            display: grid;
+            place-items: center;
             width: 44px;
+            height: 44px;
             transition: color 0.25s;
+            /* -> Zeichen kleiner als die Klickfläche, damit sie nicht schwerer wirken als die anderen Icons */
+            & .icon {
+                width: 28px;
+                height: 28px;
+            }
             &:hover {
                 color: var(--color-blue);
             }
@@ -313,7 +339,9 @@ body {
     inset: 0 0 0 auto;
     width: min(560px, 100%);
     max-width: 100%;
+    height: 100vh;
     height: 100dvh;
+    max-height: 100vh;
     max-height: 100dvh;
     margin: 0 0 0 auto;
     padding: var(--space-7) var(--space-5) var(--space-5);
@@ -344,9 +372,15 @@ body {
         position: absolute;
         top: var(--space-3);
         right: var(--space-3);
+        display: grid;
+        place-items: center;
         width: 44px;
-        padding: var(--space-1);
+        height: 44px;
         transition: transform 0.25s;
+        & .icon {
+            width: 24px;
+            height: 24px;
+        }
         &:hover {
             transform: rotate(90deg);
         }
@@ -355,14 +389,13 @@ body {
 .contact-form {
     --form-color: var(--color-cream);
     --form-bg: var(--color-dark);
-    --form-border: 3px;
+    --form-border: 1px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-3);
     & .contact-title {
-        font: 900 var(--text-2xl)/1 var(--font-sans);
-        text-transform: uppercase;
+        font: var(--font-section);
     }
     & .contact-honeypot {
         position: absolute;
@@ -470,7 +503,7 @@ body {
         background-color: var(--color-green);
     }
     & .contact-note {
-        font: italic var(--text-m)/1.4 var(--font-serif);
+        font: var(--font-body);
     }
     & .contact-privacy {
         font: var(--font-small);
@@ -518,7 +551,7 @@ body {
     & .more-projects-title {
         width: min(100% - 2 * var(--gap-around), var(--page-width));
         margin: 0 auto var(--space-3);
-        font: italic var(--text-m)/1.3 var(--font-serif);
+        font: var(--font-section);
     }
     & .more-projects-track {
         --item-width: clamp(260px, 29vw, 460px);
@@ -604,7 +637,7 @@ body {
         flex-direction: column;
         justify-content: space-evenly;
         gap: var(--space-5);
-        min-height: calc(100vh - var(--header-height) - var(--admin-bar));
+        min-height: calc(100svh - var(--header-height) - var(--admin-bar));
         padding: var(--space-5) var(--gap-around) var(--space-5) var(--page-inset-vw);
     }
     &::before {
@@ -675,7 +708,7 @@ body {
             border-radius: var(--radius-s);
             background-color: var(--color-blue);
             color: var(--color-cream);
-            font: normal var(--text-l)/1.1 var(--font-serif);
+            font: var(--font-button);
             white-space: nowrap;
             opacity: 0;
             transform: translate(-50%, -50%);
@@ -851,8 +884,9 @@ body {
         box-shadow: var(--shadow);
         & .tag {
             position: absolute;
-            top: var(--space-2);
-            left: var(--space-2);
+            top: var(--inset-corner);
+            left: var(--inset-corner);
+            border-radius: var(--radius-inner);
         }
     }
     & .project-highlight-image img {
@@ -884,7 +918,7 @@ body {
     }
     & .hero-image-picture img {
         width: 100%;
-        height: clamp(420px, 60vw, 100vh - var(--header-height) - var(--admin-bar));
+        height: clamp(420px, 60vw, 100svh - var(--header-height) - var(--admin-bar));
         object-fit: cover;
     }
     & .hero-image-heading {
@@ -1235,7 +1269,7 @@ main :is(p, li, .faq-answer):not(.subtitle, .cta-title, .kicker, .section-subtit
     & .carousel-title {
         width: min(100% - 2 * var(--gap-around), var(--page-width));
         margin: 0 auto var(--space-3);
-        font: var(--font-h2);
+        font: var(--font-section);
     }
     & .carousel-track {
         --item-width: clamp(220px, 26vw, 393px);
@@ -1433,7 +1467,7 @@ main :is(p, li, .faq-answer):not(.subtitle, .cta-title, .kicker, .section-subtit
         border-radius: var(--radius-s);
         background-color: var(--color-blue);
         color: var(--color-cream);
-        font: normal var(--text-l)/1.2 var(--font-serif);
+        font: var(--font-button);
         text-align: center;
         opacity: 0;
         transform: translate(-50%, -50%);
@@ -1456,8 +1490,9 @@ main :is(p, li, .faq-answer):not(.subtitle, .cta-title, .kicker, .section-subtit
     }
     & .tag {
         position: absolute;
-        top: var(--space-2);
-        left: var(--space-2);
+        top: var(--inset-corner);
+        left: var(--inset-corner);
+        border-radius: var(--radius-inner);
     }
 }
 
@@ -1470,10 +1505,6 @@ main :is(p, li, .faq-answer):not(.subtitle, .cta-title, .kicker, .section-subtit
         --form-bg: var(--color-cream);
         --focus-color: var(--color-blue);
         max-width: 640px;
-        & .contact-title {
-            font: normal var(--text-2xl)/1 var(--font-serif);
-            text-transform: none;
-        }
         & input,
         & select,
         & textarea {
@@ -1506,9 +1537,6 @@ main :is(p, li, .faq-answer):not(.subtitle, .cta-title, .kicker, .section-subtit
             }
             & .contact-title {
                 margin-bottom: var(--space-1);
-                }
-            & .button-submit {
-                font: normal var(--text-m)/1.2 var(--font-serif);
             }
         }
     }
@@ -1524,11 +1552,11 @@ main :is(p, li, .faq-answer):not(.subtitle, .cta-title, .kicker, .section-subtit
     }
     & .contact-image-text {
         position: absolute;
-        left: var(--space-2);
-        bottom: var(--space-2);
-        max-width: calc(100% - 2 * var(--space-2));
+        left: var(--inset-corner);
+        bottom: var(--inset-corner);
+        max-width: calc(100% - 2 * var(--inset-corner));
         padding: var(--space-1) var(--space-2);
-        border-radius: var(--radius-s);
+        border-radius: var(--radius-inner);
         background-color: var(--color-blue);
         color: var(--color-cream);
         font: normal var(--text-m)/1.25 var(--font-serif);
@@ -1674,7 +1702,7 @@ main :is(p, li, .faq-answer):not(.subtitle, .cta-title, .kicker, .section-subtit
     & .offer-link {
         min-height: 44px;
         color: var(--color-blue);
-        font: var(--font-label);
+        font: var(--font-button);
         white-space: nowrap;
         transition: color 0.25s;
         &:hover {
@@ -1773,28 +1801,44 @@ main :is(p, li, .faq-answer):not(.subtitle, .cta-title, .kicker, .section-subtit
         gap: var(--space-1);
     }
     & .faq-question {
+        position: relative;
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        gap: var(--space-2);
         min-height: 44px;
-        padding: var(--space-2) 0;
+        padding: var(--space-2) var(--space-5) var(--space-2) 0;
         font: normal var(--text-m)/1.3 var(--font-serif);
         list-style: none;
         cursor: pointer;
         &::-webkit-details-marker {
             display: none;
         }
+        /* -> Plus und Minus liegen übereinander und wechseln wie die Icons (siehe .icon-swap) */
+        &::before,
+        &::after {
+            position: absolute;
+            top: 50%;
+            right: 0;
+            width: 1em;
+            font: 400 var(--text-l)/1 var(--font-sans);
+            text-align: center;
+            translate: 0 -50%;
+            transition: opacity var(--swap-time), filter var(--swap-time), scale var(--swap-time);
+        }
+        &::before {
+            content: "–";
+        }
         &::after {
             content: "+";
-            font: 400 var(--text-l)/1 var(--font-sans);
         }
         &:hover {
             color: var(--color-blue);
         }
     }
+    & .faq-item:not([open]) .faq-question::before,
     & .faq-item[open] .faq-question::after {
-        content: "–";
+        opacity: 0;
+        filter: blur(4px);
+        scale: 0.8;
     }
     & .faq-answer {
         max-width: 65ch;
@@ -1817,7 +1861,9 @@ main :is(p, li, .faq-answer):not(.subtitle, .cta-title, .kicker, .section-subtit
     --focus-color: var(--color-cream);
     width: 100%;
     max-width: 100%;
+    height: 100vh;
     height: 100dvh;
+    max-height: 100vh;
     max-height: 100dvh;
     margin: 0;
     padding: 0;
@@ -1829,9 +1875,14 @@ main :is(p, li, .faq-answer):not(.subtitle, .cta-title, .kicker, .section-subtit
         top: var(--space-2);
         right: var(--space-2);
         z-index: 1;
+        display: grid;
+        place-items: center;
         width: 44px;
         height: 44px;
-        padding: var(--space-1);
+        & .icon {
+            width: 24px;
+            height: 24px;
+        }
     }
     & .lightbox-track {
         display: flex;
@@ -1967,6 +2018,40 @@ html:active-view-transition-type(seitenwechsel) {
     &:active {
         transform: scale(0.97);
     }
+}
+
+/* -> Icon-Wechsel (z.B. Menü zu Schliessen): beide Icons liegen übereinander, das alte verschwimmt, das neue wird scharf.
+   Das zweite Icon ist sichtbar, wenn der Button aria-expanded oder aria-pressed="true" hat. */
+.icon-swap {
+    display: grid;
+    place-items: center;
+    & .icon {
+        grid-area: 1 / 1;
+        width: 24px;
+        height: 24px;
+        transition: opacity var(--swap-time), filter var(--swap-time), transform var(--swap-time);
+    }
+}
+:not([aria-expanded="true"], [aria-pressed="true"]) > .icon-swap .icon:last-child,
+:is([aria-expanded="true"], [aria-pressed="true"]) > .icon-swap .icon:first-child {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.8);
+}
+
+/* -> Karussells: Rand weich ausblenden. Endlose Bänder (.is-endless, main.js) auf beiden Seiten,
+   die Filterleiste nur dort, wo noch etwas kommt (.has-more-start / .has-more-end) */
+.is-endless,
+.collection-filter:is(.has-more-start, .has-more-end) {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent);
+}
+.is-endless,
+.has-more-start {
+    --fade-start: var(--fade);
+}
+.is-endless,
+.has-more-end {
+    --fade-end: var(--fade);
 }
 
 /* -> Fragen klappen weich auf und zu (in Browsern, die das schon können) */
@@ -2119,6 +2204,14 @@ main.is-404 p.lead {
         animation-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+    /* -> Icon-Wechsel: nur kurz überblenden, ohne Unschärfe und Grösse */
+    .icon-swap .icon,
+    [data-module="faq"] .faq-item .faq-question:is(::before, ::after) {
+        filter: none !important;
+        transform: none !important;
+        scale: none !important;
+        transition: opacity var(--swap-time) !important;
+    }
 }
 
 /* BREAKPOINT: 3xl */
@@ -2187,6 +2280,8 @@ main.is-404 p.lead {
         --gap-around: var(--space-3);
         --gap-section: var(--space-6);
         --header-height: 64px;
+        --text-section: var(--text-xl);
+        --text-card: var(--text-l);
     }
     .logo {
         & .logo-name {
@@ -2195,9 +2290,6 @@ main.is-404 p.lead {
         & .logo-subtitle {
             font-size: var(--text-xs);
         }
-    }
-    .button-contact {
-        font-size: var(--text-m);
     }
     [data-layout="header"] {
         grid-template-columns: 1fr auto auto;
@@ -2217,39 +2309,6 @@ main.is-404 p.lead {
             width: 44px;
             height: 44px;
             margin-right: calc(-1 * var(--space-1));
-        }
-        & .nav-toggle-icon,
-        & .nav-toggle-icon::before,
-        & .nav-toggle-icon::after {
-            display: block;
-            width: 24px;
-            height: 3px;
-            background-color: var(--color-dark);
-            transition: transform 0.25s, background-color 0.25s;
-        }
-        & .nav-toggle-icon {
-            position: relative;
-            &::before,
-            &::after {
-                content: "";
-                position: absolute;
-                left: 0;
-            }
-            &::before {
-                top: -8px;
-            }
-            &::after {
-                top: 8px;
-            }
-        }
-        & .nav-toggle[aria-expanded="true"] .nav-toggle-icon {
-            background-color: transparent;
-            &::before {
-                transform: translateY(8px) rotate(45deg);
-            }
-            &::after {
-                transform: translateY(-8px) rotate(-45deg);
-            }
         }
         & .nav {
             position: absolute;
@@ -2282,6 +2341,7 @@ main.is-404 p.lead {
             display: flex;
             align-items: center;
             min-height: 44px;
+            font-size: var(--text-l);
         }
     }
     [data-layout="footer"] {
@@ -2302,6 +2362,10 @@ main.is-404 p.lead {
         }
         & .footer-menu-legals {
             gap: var(--space-4);
+        }
+        /* -> Zeichen bündig mit dem Text darüber (Klickfläche 44 px, Zeichen 28 px) */
+        & .socials {
+            margin-left: calc(-1 * var(--space-1));
         }
         & .contact-details a {
             display: inline-flex;
@@ -2493,7 +2557,8 @@ main.is-404 p.lead {
                 position: absolute;
                 top: 0;
                 right: calc(-1 * var(--gap-around));
-                bottom: 0;
+                /* -> reicht bis unter die Kategorien, weil deren Rand weich ausblendet */
+                bottom: calc(-44px - var(--space-2));
                 z-index: -1;
                 width: 100vw;
                 background-color: var(--color-cream);
@@ -2511,7 +2576,6 @@ main.is-404 p.lead {
             padding: 0 var(--gap-around) var(--space-2);
             overflow-x: auto;
             scrollbar-width: none;
-            background-color: var(--color-cream);
             &::-webkit-scrollbar {
                 display: none;
             }
@@ -2705,7 +2769,7 @@ main.is-404 p.lead {
         border-radius: var(--radius-s);
         background-color: var(--color-blue);
         color: var(--color-cream);
-        font: normal var(--text-m)/1.2 var(--font-serif);
+        font: var(--font-button);
     }
     .cta {
         align-items: stretch;
